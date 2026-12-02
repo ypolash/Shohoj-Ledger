@@ -15,6 +15,7 @@ interface ProjectItem {
   progress?: number;
   startDate?: string;
   endDate?: string;
+  createdAt?: string;
   expectedShootingDate?: string;
   expectedEditingDate?: string;
   estimatedBudget?: number;
@@ -42,6 +43,12 @@ export default function ProjectDashboardPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
+
+  // View mode: All / Monthly / Yearly
+  const nowRef = new Date();
+  const [viewMode, setViewMode] = useState<'all' | 'monthly' | 'yearly'>('all');
+  const [selectedMonth, setSelectedMonth] = useState<number>(nowRef.getMonth());
+  const [selectedYear, setSelectedYear] = useState<number>(nowRef.getFullYear());
 
   // Modal state
   const [showModal, setShowModal] = useState(false);
@@ -252,7 +259,73 @@ export default function ProjectDashboardPage() {
 
   const metrics = dashboardData?.metrics || {};
 
-  const filteredProjects = projectsList.filter(p => {
+  const MONTH_NAMES = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'
+  ];
+  const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  const getProjectDateRange = (p: ProjectItem): { start: Date; end: Date } => {
+    const startRaw = p.startDate ? new Date(p.startDate) : (p.endDate ? new Date(p.endDate) : new Date(p.createdAt || Date.now()));
+    const endRaw = p.endDate ? new Date(p.endDate) : startRaw;
+    return endRaw < startRaw ? { start: endRaw, end: startRaw } : { start: startRaw, end: endRaw };
+  };
+
+  const doesProjectOverlapRange = (p: ProjectItem, rangeStart: Date, rangeEnd: Date): boolean => {
+    const { start, end } = getProjectDateRange(p);
+    return start <= rangeEnd && end >= rangeStart;
+  };
+
+  const handlePrevMonth = () => {
+    if (selectedMonth === 0) {
+      setSelectedMonth(11);
+      setSelectedYear(y => y - 1);
+    } else {
+      setSelectedMonth(m => m - 1);
+    }
+  };
+
+  const handleNextMonth = () => {
+    if (selectedMonth === 11) {
+      setSelectedMonth(0);
+      setSelectedYear(y => y + 1);
+    } else {
+      setSelectedMonth(m => m + 1);
+    }
+  };
+
+  const handleResetToCurrentPeriod = () => {
+    const today = new Date();
+    setSelectedMonth(today.getMonth());
+    setSelectedYear(today.getFullYear());
+  };
+
+  const availableYears = Array.from(
+    new Set([
+      nowRef.getFullYear() - 1,
+      nowRef.getFullYear(),
+      nowRef.getFullYear() + 1,
+      selectedYear,
+      ...projectsList.flatMap(p => {
+        const { start, end } = getProjectDateRange(p);
+        return [start.getFullYear(), end.getFullYear()];
+      })
+    ])
+  ).sort((a, b) => a - b);
+
+  const periodProjects = projectsList.filter(p => {
+    if (viewMode === 'all') return true;
+    if (viewMode === 'monthly') {
+      const mStart = new Date(selectedYear, selectedMonth, 1, 0, 0, 0, 0);
+      const mEnd = new Date(selectedYear, selectedMonth + 1, 0, 23, 59, 59, 999);
+      return doesProjectOverlapRange(p, mStart, mEnd);
+    }
+    const yStart = new Date(selectedYear, 0, 1, 0, 0, 0, 0);
+    const yEnd = new Date(selectedYear, 11, 31, 23, 59, 59, 999);
+    return doesProjectOverlapRange(p, yStart, yEnd);
+  });
+
+  const filteredProjects = periodProjects.filter(p => {
     const q = search.toLowerCase();
     const matchesSearch =
       (p.name || '').toLowerCase().includes(q) ||
@@ -264,14 +337,52 @@ export default function ProjectDashboardPage() {
     return matchesSearch && (p.status || '').toLowerCase() === statusFilter.toLowerCase();
   });
 
-  // Calculate metrics
-  const totalProjects = projectsList.length;
-  const activeProjects = projectsList.filter(p => (p.status || '').toLowerCase() === 'active').length;
-  const completedProjects = projectsList.filter(p => (p.status || '').toLowerCase() === 'completed').length;
-  const totalBudget = projectsList.reduce((acc, p) => acc + Number(p.estimatedBudget || 0), 0);
+  // Calculate metrics for the active period
+  const totalProjects = periodProjects.length;
+  const activeProjects = periodProjects.filter(p => (p.status || '').toLowerCase() === 'active').length;
+  const completedProjects = periodProjects.filter(p => (p.status || '').toLowerCase() === 'completed').length;
+  const totalBudget = periodProjects.reduce((acc, p) => acc + Number(p.estimatedBudget || 0), 0);
   const avgProgress = totalProjects > 0
-    ? Math.round(projectsList.reduce((acc, p) => acc + (p.progress || 0), 0) / totalProjects)
+    ? Math.round(periodProjects.reduce((acc, p) => acc + (p.progress || 0), 0) / totalProjects)
     : 0;
+
+  const periodBadgeLabel =
+    viewMode === 'monthly'
+      ? `${MONTH_SHORT[selectedMonth]} ${selectedYear}`
+      : viewMode === 'yearly'
+        ? `${selectedYear}`
+        : 'All Enterprise Workspaces';
+
+  // Monthly breakdown stats (for Monthly view strip)
+  const monthStartBound = new Date(selectedYear, selectedMonth, 1, 0, 0, 0, 0);
+  const monthEndBound = new Date(selectedYear, selectedMonth + 1, 0, 23, 59, 59, 999);
+  const startingThisMonth = periodProjects.filter(p => {
+    const d = p.startDate ? new Date(p.startDate) : (p.createdAt ? new Date(p.createdAt) : null);
+    return d ? d >= monthStartBound && d <= monthEndBound : false;
+  }).length;
+  const dueThisMonth = periodProjects.filter(p => {
+    const d = p.endDate ? new Date(p.endDate) : null;
+    return d ? d >= monthStartBound && d <= monthEndBound : false;
+  }).length;
+
+  // Yearly 12-month breakdown
+  const yearlyMonthsData = MONTH_SHORT.map((shortName, idx) => {
+    const mStart = new Date(selectedYear, idx, 1, 0, 0, 0, 0);
+    const mEnd = new Date(selectedYear, idx + 1, 0, 23, 59, 59, 999);
+    const monthProjects = projectsList.filter(p => doesProjectOverlapRange(p, mStart, mEnd));
+    const budget = monthProjects.reduce((acc, p) => acc + Number(p.estimatedBudget || 0), 0);
+    const completed = monthProjects.filter(p => (p.status || '').toLowerCase() === 'completed').length;
+    return {
+      monthIndex: idx,
+      shortName,
+      fullName: MONTH_NAMES[idx],
+      count: monthProjects.length,
+      budget,
+      completed,
+      isCurrent: selectedYear === nowRef.getFullYear() && idx === nowRef.getMonth(),
+    };
+  });
+  const maxMonthlyCount = Math.max(1, ...yearlyMonthsData.map(m => m.count));
 
   return (
     <div className={styles.projectsWrapper}>
@@ -281,12 +392,40 @@ export default function ProjectDashboardPage() {
           <h1 className={styles.pageTitle}>
             Projects &amp; Milestones Command
             <span className={styles.titleBadge}>
-              {projectsList.length} {projectsList.length === 1 ? 'Project' : 'Projects'}
+              {periodProjects.length} {periodProjects.length === 1 ? 'Project' : 'Projects'}
             </span>
           </h1>
         </div>
 
         <div className={styles.headerActions}>
+          {/* All / Monthly / Yearly View Switcher */}
+          <div className={styles.viewModeGroup} role="group" aria-label="Project View Mode">
+            <button
+              type="button"
+              onClick={() => setViewMode('all')}
+              className={`${styles.viewModeBtn} ${viewMode === 'all' ? styles.viewModeBtnActive : ''}`}
+            >
+              <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>view_list</span>
+              All
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('monthly')}
+              className={`${styles.viewModeBtn} ${viewMode === 'monthly' ? styles.viewModeBtnActive : ''}`}
+            >
+              <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>calendar_month</span>
+              Monthly
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('yearly')}
+              className={`${styles.viewModeBtn} ${viewMode === 'yearly' ? styles.viewModeBtnActive : ''}`}
+            >
+              <span className="material-symbols-outlined" style={{ fontSize: '16px' }}>date_range</span>
+              Yearly
+            </button>
+          </div>
+
           {/* Refresh / Sync Button */}
           <button
             onClick={() => fetchData()}
@@ -314,6 +453,96 @@ export default function ProjectDashboardPage() {
         </div>
       </header>
 
+      {/* 1.5 Period Navigator Bar (Monthly / Yearly) */}
+      {viewMode !== 'all' && (
+        <section className={styles.periodBar}>
+          <div className={styles.periodNavigator}>
+            <button
+              type="button"
+              onClick={viewMode === 'monthly' ? handlePrevMonth : () => setSelectedYear(y => y - 1)}
+              className={styles.periodNavBtn}
+              title={viewMode === 'monthly' ? 'Previous Month' : 'Previous Year'}
+              aria-label={viewMode === 'monthly' ? 'Previous Month' : 'Previous Year'}
+            >
+              <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>chevron_left</span>
+            </button>
+
+            {viewMode === 'monthly' && (
+              <select
+                value={selectedMonth}
+                onChange={(e) => setSelectedMonth(Number(e.target.value))}
+                className={styles.periodSelect}
+                aria-label="Select Month"
+              >
+                {MONTH_NAMES.map((mName, idx) => (
+                  <option key={mName} value={idx}>{mName}</option>
+                ))}
+              </select>
+            )}
+
+            <select
+              value={selectedYear}
+              onChange={(e) => setSelectedYear(Number(e.target.value))}
+              className={styles.periodSelect}
+              aria-label="Select Year"
+            >
+              {availableYears.map(yr => (
+                <option key={yr} value={yr}>{yr}</option>
+              ))}
+            </select>
+
+            <button
+              type="button"
+              onClick={viewMode === 'monthly' ? handleNextMonth : () => setSelectedYear(y => y + 1)}
+              className={styles.periodNavBtn}
+              title={viewMode === 'monthly' ? 'Next Month' : 'Next Year'}
+              aria-label={viewMode === 'monthly' ? 'Next Month' : 'Next Year'}
+            >
+              <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>chevron_right</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleResetToCurrentPeriod}
+              className={styles.periodTodayBtn}
+            >
+              {viewMode === 'monthly' ? 'This Month' : 'This Year'}
+            </button>
+          </div>
+
+          <div className={styles.periodStatsStrip}>
+            {viewMode === 'monthly' ? (
+              <>
+                <span className={styles.periodStatItem}>
+                  Period: <span className={styles.periodStatValue}>{MONTH_NAMES[selectedMonth]} {selectedYear}</span>
+                </span>
+                <span className={styles.periodStatItem}>
+                  Starting: <span className={styles.periodStatValue}>{startingThisMonth}</span>
+                </span>
+                <span className={styles.periodStatItem}>
+                  Due: <span className={styles.periodStatValue}>{dueThisMonth}</span>
+                </span>
+                <span className={styles.periodStatItem}>
+                  Completed: <span className={styles.periodStatValue} style={{ color: '#10b981' }}>{completedProjects}</span>
+                </span>
+              </>
+            ) : (
+              <>
+                <span className={styles.periodStatItem}>
+                  Fiscal Year: <span className={styles.periodStatValue}>{selectedYear}</span>
+                </span>
+                <span className={styles.periodStatItem}>
+                  Total Projects: <span className={styles.periodStatValue}>{totalProjects}</span>
+                </span>
+                <span className={styles.periodStatItem}>
+                  Completed: <span className={styles.periodStatValue} style={{ color: '#10b981' }}>{completedProjects}</span>
+                </span>
+              </>
+            )}
+          </div>
+        </section>
+      )}
+
       {/* 2. Executive 4-KPI Metrics Row */}
       <section className={styles.kpiGrid} id="milestones">
         {/* Total Projects */}
@@ -331,7 +560,7 @@ export default function ProjectDashboardPage() {
             <div className={styles.kpiMainValue} style={{ color: '#a855f7' }}>{isLoading ? '...' : totalProjects}</div>
           </div>
           <div className={styles.kpiFooter}>
-            <span>All Enterprise Workspaces</span>
+            <span>{periodBadgeLabel}</span>
             <span>{completedProjects} Completed</span>
           </div>
         </div>
@@ -396,6 +625,53 @@ export default function ProjectDashboardPage() {
           </div>
         </div>
       </section>
+
+      {/* 2.5 Yearly 12-Month Breakdown Grid */}
+      {viewMode === 'yearly' && (
+        <section className={styles.yearlyCard}>
+          <div className={styles.yearlyHeader}>
+            <h2 className={styles.yearlyTitle}>
+              <span className="material-symbols-outlined" style={{ fontSize: '20px', color: '#2563eb' }}>calendar_view_month</span>
+              {selectedYear} Monthly Breakdown
+            </h2>
+            <span className={styles.yearlyHint}>Click any month to open Monthly view</span>
+          </div>
+
+          <div className={styles.yearlyGrid}>
+            {yearlyMonthsData.map(m => (
+              <button
+                key={m.shortName}
+                type="button"
+                onClick={() => {
+                  setSelectedMonth(m.monthIndex);
+                  setViewMode('monthly');
+                }}
+                className={`${styles.monthCard} ${m.isCurrent ? styles.monthCardCurrent : ''}`}
+              >
+                <div className={styles.monthCardTop}>
+                  <span className={styles.monthName}>{m.shortName}</span>
+                  <span className={`${styles.monthCountBadge} ${m.count === 0 ? styles.monthCountBadgeZero : ''}`}>
+                    {m.count}
+                  </span>
+                </div>
+                <div className={styles.monthBudget}>
+                  {formatCurrency(m.budget)}
+                </div>
+                <div className={styles.monthBarTrack}>
+                  <div
+                    className={styles.monthBarFill}
+                    style={{ width: `${m.count > 0 ? Math.max(12, Math.round((m.count / maxMonthlyCount) * 100)) : 0}%` }}
+                  />
+                </div>
+                <div className={styles.monthMeta}>
+                  <span>{m.count === 1 ? '1 project' : `${m.count} projects`}</span>
+                  <span>{m.completed} done</span>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* 3. Interactive Projects Directory Card */}
       <section className={styles.directoryCard}>
@@ -583,7 +859,11 @@ export default function ProjectDashboardPage() {
               ) : (
                 <tr>
                   <td colSpan={7} style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>
-                    No projects found. Click &ldquo;+&rdquo; to launch your first project.
+                    {viewMode === 'monthly'
+                      ? `No projects scheduled in ${MONTH_NAMES[selectedMonth]} ${selectedYear}.`
+                      : viewMode === 'yearly'
+                        ? `No projects scheduled in ${selectedYear}.`
+                        : 'No projects found. Click \u201c+\u201d to launch your first project.'}
                   </td>
                 </tr>
               )}

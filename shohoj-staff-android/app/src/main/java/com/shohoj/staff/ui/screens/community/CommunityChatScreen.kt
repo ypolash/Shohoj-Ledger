@@ -10,10 +10,15 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -180,58 +185,142 @@ fun CommunityChatScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = if (channelType != "DIRECT_MESSAGE" && !channelName.startsWith("#")) "#$channelName" else channelName,
-                                style = MaterialTheme.typography.titleMedium.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    color = Slate50
-                                ),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Slate900)
+            ) {
+                TopAppBar(
+                    title = {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(36.dp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        Brush.linearGradient(
+                                            when (channelType) {
+                                                "ANNOUNCEMENT" -> listOf(Amber500, Rose500)
+                                                "DIRECT_MESSAGE" -> listOf(Indigo500, Cyan500)
+                                                else -> listOf(Emerald500, Cyan500)
+                                            }
+                                        )
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (channelType == "ANNOUNCEMENT") {
+                                    Icon(
+                                        imageVector = Icons.Default.Campaign,
+                                        contentDescription = null,
+                                        tint = Color.White,
+                                        modifier = Modifier.size(19.dp)
+                                    )
+                                } else if (channelType == "DIRECT_MESSAGE") {
+                                    Text(
+                                        text = channelName.take(1).uppercase(),
+                                        style = MaterialTheme.typography.titleSmall.copy(
+                                            color = Color.White,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    )
+                                } else {
+                                    Text(
+                                        text = "#",
+                                        style = MaterialTheme.typography.titleMedium.copy(
+                                            color = Color.White,
+                                            fontWeight = FontWeight.ExtraBold
+                                        )
+                                    )
+                                }
+                            }
+
+                            Column(modifier = Modifier.weight(1f, fill = false)) {
+                                Text(
+                                    text = if (channelType != "DIRECT_MESSAGE" && !channelName.startsWith("#")) channelName else channelName,
+                                    style = MaterialTheme.typography.titleMedium.copy(
+                                        fontWeight = FontWeight.Bold,
+                                        color = Slate50,
+                                        fontSize = 16.sp
+                                    ),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(6.dp)
+                                            .clip(CircleShape)
+                                            .background(Emerald400)
+                                    )
+                                    Text(
+                                        text = when (channelType) {
+                                            "ANNOUNCEMENT" -> "Official Broadcast • ${uiState.messages.size} updates"
+                                            "DIRECT_MESSAGE" -> "Direct Message • Encrypted"
+                                            else -> "${uiState.messages.size} messages"
+                                        },
+                                        style = MaterialTheme.typography.bodySmall.copy(
+                                            color = Slate400,
+                                            fontSize = 11.sp
+                                        ),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
                         }
-                        Text(
-                            text = when (channelType) {
-                                "ANNOUNCEMENT" -> "📢 Official Broadcast"
-                                "DIRECT_MESSAGE" -> "Direct Message"
-                                else -> "Tap for info • ${uiState.messages.size} messages"
-                            },
-                            style = MaterialTheme.typography.bodySmall.copy(
-                                color = Emerald400,
-                                fontSize = 11.sp
-                            )
-                        )
-                    }
-                },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "Back",
-                            tint = Slate300
-                        )
-                    }
-                },
-                actions = {
-                    if (pinnedMessage != null) {
-                        IconButton(onClick = { showPinnedBanner = !showPinnedBanner }) {
+                    },
+                    navigationIcon = {
+                        IconButton(
+                            onClick = onNavigateBack,
+                            modifier = Modifier
+                                .padding(start = 6.dp)
+                                .size(38.dp)
+                                .clip(CircleShape)
+                                .background(Slate800.copy(alpha = 0.7f))
+                        ) {
                             Icon(
-                                imageVector = Icons.Default.PushPin,
-                                contentDescription = "Pinned Message",
-                                tint = if (showPinnedBanner) Amber400 else Slate400
+                                imageVector = Icons.Default.ArrowBack,
+                                contentDescription = "Back",
+                                tint = Slate200,
+                                modifier = Modifier.size(19.dp)
                             )
                         }
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Slate900,
-                    titleContentColor = Slate50
+                    },
+                    actions = {
+                        if (pinnedMessage != null) {
+                            IconButton(
+                                onClick = { showPinnedBanner = !showPinnedBanner },
+                                modifier = Modifier
+                                    .padding(end = 6.dp)
+                                    .size(36.dp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        if (showPinnedBanner) Amber500.copy(alpha = 0.16f)
+                                        else Slate800.copy(alpha = 0.6f)
+                                    )
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.PushPin,
+                                    contentDescription = "Pinned Message",
+                                    tint = if (showPinnedBanner) Amber400 else Slate400,
+                                    modifier = Modifier.size(17.dp)
+                                )
+                            }
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Slate900,
+                        titleContentColor = Slate50
+                    )
                 )
-            )
+                HorizontalDivider(color = CardBorder, thickness = 1.dp)
+            }
         },
         containerColor = Slate950
     ) { padding ->
@@ -244,22 +333,32 @@ fun CommunityChatScreen(
             if (pinnedMessage != null && showPinnedBanner) {
                 Surface(
                     color = Slate900,
+                    shape = RoundedCornerShape(14.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Amber500.copy(alpha = 0.25f)),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .border(1.dp, CardBorder)
+                        .padding(horizontal = 12.dp, vertical = 8.dp)
                 ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                            .background(Amber500.copy(alpha = 0.06f))
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
+                        Box(
+                            modifier = Modifier
+                                .width(3.dp)
+                                .height(30.dp)
+                                .clip(RoundedCornerShape(2.dp))
+                                .background(Amber400)
+                        )
                         Icon(
                             imageVector = Icons.Default.PushPin,
                             contentDescription = null,
                             tint = Amber400,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
@@ -267,13 +366,14 @@ fun CommunityChatScreen(
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     color = Amber400,
                                     fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = 0.4.sp
                                 )
                             )
                             Text(
                                 text = pinnedMessage.content,
                                 style = MaterialTheme.typography.bodySmall.copy(color = Slate200),
-                                maxLines = 2,
+                                maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
                         }
@@ -285,7 +385,7 @@ fun CommunityChatScreen(
                                 imageVector = Icons.Default.Close,
                                 contentDescription = "Dismiss Banner",
                                 tint = Slate400,
-                                modifier = Modifier.size(16.dp)
+                                modifier = Modifier.size(15.dp)
                             )
                         }
                     }
@@ -308,21 +408,37 @@ fun CommunityChatScreen(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(
-                                imageVector = Icons.Default.ChatBubbleOutline,
-                                contentDescription = null,
-                                tint = Slate600,
-                                modifier = Modifier.size(48.dp)
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier.padding(24.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(64.dp)
+                                    .clip(CircleShape)
+                                    .background(Emerald500.copy(alpha = 0.12f))
+                                    .border(1.dp, Emerald500.copy(alpha = 0.25f), CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.ChatBubbleOutline,
+                                    contentDescription = null,
+                                    tint = Emerald400,
+                                    modifier = Modifier.size(28.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(14.dp))
                             Text(
                                 text = "No messages yet",
-                                style = MaterialTheme.typography.titleMedium.copy(color = Slate400)
+                                style = MaterialTheme.typography.titleMedium.copy(
+                                    color = Slate200,
+                                    fontWeight = FontWeight.Bold
+                                )
                             )
+                            Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "Send a message to break the ice!",
-                                style = MaterialTheme.typography.bodySmall.copy(color = Slate500)
+                                text = "Start the conversation with your team!",
+                                style = MaterialTheme.typography.bodySmall.copy(color = Slate400)
                             )
                         }
                     }
@@ -331,26 +447,79 @@ fun CommunityChatScreen(
                         state = listState,
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(horizontal = 14.dp, vertical = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                            .padding(horizontal = 12.dp),
+                        contentPadding = PaddingValues(top = 12.dp, bottom = 12.dp)
                     ) {
-                        items(uiState.messages, key = { it.id }) { message ->
+                        itemsIndexed(uiState.messages, key = { _, item -> item.id }) { index, message ->
                             val myId = uiState.currentUserId.trim()
                             val empId = viewModel.getEmployeeId()?.trim() ?: ""
                             val empDbId = viewModel.getEmployeeDbId()?.trim() ?: ""
                             val myName = uiState.currentUserName.trim()
-                            val sName = message.senderName.trim()
 
-                            val isMe = (myId.isNotBlank() && message.senderId == myId) ||
-                                       (empId.isNotBlank() && message.senderId == empId) ||
-                                       (empDbId.isNotBlank() && message.senderId == empDbId) ||
-                                       (myName.isNotBlank() && myName != "Anonymous" && sName.equals(myName, ignoreCase = true)) ||
-                                       (sName.equals("Me", ignoreCase = true) && (myName.isEmpty() || myName.equals("Me", ignoreCase = true)))
+                            val isMeChecker: (CommunityMessage) -> Boolean = { msg ->
+                                val sName = msg.senderName.trim()
+                                (myId.isNotBlank() && msg.senderId == myId) ||
+                                    (empId.isNotBlank() && msg.senderId == empId) ||
+                                    (empDbId.isNotBlank() && msg.senderId == empDbId) ||
+                                    (myName.isNotBlank() && myName != "Anonymous" && sName.equals(myName, ignoreCase = true)) ||
+                                    (sName.equals("Me", ignoreCase = true) && (myName.isEmpty() || myName.equals("Me", ignoreCase = true)))
+                            }
+
+                            val isMe = isMeChecker(message)
+                            val prevMessage = uiState.messages.getOrNull(index - 1)
+                            val nextMessage = uiState.messages.getOrNull(index + 1)
+
+                            val currentDateLabel = remember(message.createdAt) { formatDateHeader(message.createdAt) }
+                            val prevDateLabel = remember(prevMessage?.createdAt) {
+                                prevMessage?.let { formatDateHeader(it.createdAt) }
+                            }
+                            val nextDateLabel = remember(nextMessage?.createdAt) {
+                                nextMessage?.let { formatDateHeader(it.createdAt) }
+                            }
+
+                            val showDateHeader = currentDateLabel != null && currentDateLabel != prevDateLabel
+                            val isSameSenderAsPrev = prevMessage != null &&
+                                !showDateHeader &&
+                                prevMessage.senderId == message.senderId &&
+                                isMeChecker(prevMessage) == isMe
+                            val isSameSenderAsNext = nextMessage != null &&
+                                currentDateLabel == nextDateLabel &&
+                                nextMessage.senderId == message.senderId &&
+                                isMeChecker(nextMessage) == isMe
+
+                            if (showDateHeader && currentDateLabel != null) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 10.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Surface(
+                                        color = Slate900,
+                                        shape = RoundedCornerShape(999.dp),
+                                        border = androidx.compose.foundation.BorderStroke(1.dp, CardBorder)
+                                    ) {
+                                        Text(
+                                            text = currentDateLabel,
+                                            style = MaterialTheme.typography.labelSmall.copy(
+                                                color = Slate400,
+                                                fontSize = 11.sp,
+                                                fontWeight = FontWeight.SemiBold
+                                            ),
+                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                                        )
+                                    }
+                                }
+                            } else if (index > 0) {
+                                Spacer(modifier = Modifier.height(if (isSameSenderAsPrev) 3.dp else 12.dp))
+                            }
 
                             MessageBubble(
                                 message = message,
                                 baseUrl = viewModel.baseUrl,
                                 isMe = isMe,
+                                showSenderHeader = !isSameSenderAsPrev,
+                                showAvatar = !isSameSenderAsNext,
                                 currentUserName = uiState.currentUserName,
                                 directory = uiState.staffDirectory + uiState.memberDirectory,
                                 onImageClick = { imgUrl -> fullscreenImageUrl = imgUrl },
@@ -584,125 +753,158 @@ fun CommunityChatScreen(
             // Input Bar
             Surface(
                 color = Slate900,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .border(1.dp, CardBorder)
+                modifier = Modifier.fillMaxWidth()
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 10.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    // Image / Photo Gallery Button
-                    IconButton(
-                        onClick = { imagePickerLauncher.launch("image/*") },
-                        modifier = Modifier.size(36.dp)
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    HorizontalDivider(color = CardBorder, thickness = 1.dp)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 10.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Image,
-                            contentDescription = "Send Photo",
-                            tint = Emerald400,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-
-                    // Attachment Button (Documents & Files)
-                    IconButton(
-                        onClick = { filePickerLauncher.launch("*/*") },
-                        modifier = Modifier.size(36.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.AttachFile,
-                            contentDescription = "Attach File",
-                            tint = Slate400,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-
-                    // Quick @ Mention Button
-                    IconButton(
-                        onClick = {
-                            inputText = if (inputText.endsWith(" ") || inputText.isEmpty()) "${inputText}@" else "${inputText} @"
-                        },
-                        modifier = Modifier.size(32.dp)
-                    ) {
-                        Text(
-                            text = "@",
-                            style = MaterialTheme.typography.titleMedium.copy(
-                                color = Cyan400,
-                                fontWeight = FontWeight.Bold
+                        // Image / Photo Gallery Button
+                        IconButton(
+                            onClick = { imagePickerLauncher.launch("image/*") },
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .background(Emerald500.copy(alpha = 0.12f))
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Image,
+                                contentDescription = "Send Photo",
+                                tint = Emerald400,
+                                modifier = Modifier.size(18.dp)
                             )
-                        )
-                    }
+                        }
 
-                    // Quick # Task Mention Button
-                    IconButton(
-                        onClick = {
-                            inputText = if (inputText.endsWith(" ") || inputText.isEmpty()) "${inputText}#" else "${inputText} #"
-                        },
-                        modifier = Modifier.size(32.dp)
-                    ) {
-                        Text(
-                            text = "#",
-                            style = MaterialTheme.typography.titleMedium.copy(
-                                color = Amber400,
-                                fontWeight = FontWeight.Bold
+                        // Attachment Button (Documents & Files)
+                        IconButton(
+                            onClick = { filePickerLauncher.launch("*/*") },
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .background(Slate800)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.AttachFile,
+                                contentDescription = "Attach File",
+                                tint = Slate300,
+                                modifier = Modifier.size(18.dp)
                             )
-                        )
-                    }
+                        }
 
-                    // Text Input
-                    OutlinedTextField(
-                        value = inputText,
-                        onValueChange = { inputText = it },
-                        placeholder = {
-                            Text(
-                                "Message #$channelName...",
-                                style = MaterialTheme.typography.bodyMedium.copy(
-                                    color = Slate400,
-                                    fontSize = 13.sp
+                        // Pill Input Container with Quick @ and # Chips
+                        OutlinedTextField(
+                            value = inputText,
+                            onValueChange = { inputText = it },
+                            placeholder = {
+                                Text(
+                                    "Message #$channelName...",
+                                    style = MaterialTheme.typography.bodyMedium.copy(
+                                        color = Slate500,
+                                        fontSize = 13.sp
+                                    ),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
-                            )
-                        },
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = 44.dp, max = 120.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = Slate950,
-                            unfocusedContainerColor = Slate950,
-                            focusedBorderColor = Emerald500,
-                            unfocusedBorderColor = CardBorder,
-                            focusedTextColor = Slate50,
-                            unfocusedTextColor = Slate50
-                        ),
-                        shape = RoundedCornerShape(20.dp),
-                        maxLines = 4
-                    )
-
-                    // Send Button
-                    IconButton(
-                        onClick = {
-                            if (inputText.isNotBlank()) {
-                                viewModel.sendMessage(channelId, inputText)
-                                inputText = ""
-                            }
-                        },
-                        enabled = inputText.isNotBlank() && !uiState.isSending,
-                        modifier = Modifier
-                            .size(42.dp)
-                            .clip(CircleShape)
-                            .background(
-                                if (inputText.isNotBlank()) Emerald500 else Slate800
-                            )
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Send,
-                            contentDescription = "Send",
-                            tint = if (inputText.isNotBlank()) Slate950 else Slate500,
-                            modifier = Modifier.size(18.dp)
+                            },
+                            trailingIcon = {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                                    modifier = Modifier.padding(end = 4.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(26.dp)
+                                            .clip(CircleShape)
+                                            .background(Cyan500.copy(alpha = 0.12f))
+                                            .clickable {
+                                                inputText = if (inputText.endsWith(" ") || inputText.isEmpty()) "${inputText}@" else "${inputText} @"
+                                            },
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            text = "@",
+                                            style = MaterialTheme.typography.labelMedium.copy(
+                                                color = Cyan400,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                        )
+                                    }
+                                    Box(
+                                        modifier = Modifier
+                                            .size(26.dp)
+                                            .clip(CircleShape)
+                                            .background(Amber500.copy(alpha = 0.12f))
+                                            .clickable {
+                                                inputText = if (inputText.endsWith(" ") || inputText.isEmpty()) "${inputText}#" else "${inputText} #"
+                                            },
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            text = "#",
+                                            style = MaterialTheme.typography.labelMedium.copy(
+                                                color = Amber400,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                        )
+                                    }
+                                }
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 44.dp, max = 120.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedContainerColor = Slate950,
+                                unfocusedContainerColor = Slate950,
+                                focusedBorderColor = Emerald500,
+                                unfocusedBorderColor = CardBorder,
+                                focusedTextColor = Slate50,
+                                unfocusedTextColor = Slate50
+                            ),
+                            shape = RoundedCornerShape(24.dp),
+                            maxLines = 4
                         )
+
+                        // Send Button
+                        IconButton(
+                            onClick = {
+                                if (inputText.isNotBlank()) {
+                                    viewModel.sendMessage(channelId, inputText)
+                                    inputText = ""
+                                }
+                            },
+                            enabled = inputText.isNotBlank() && !uiState.isSending,
+                            modifier = Modifier
+                                .size(42.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    if (inputText.isNotBlank()) {
+                                        Brush.linearGradient(listOf(Emerald500, Cyan500))
+                                    } else {
+                                        Brush.linearGradient(listOf(Slate800, Slate800))
+                                    }
+                                )
+                        ) {
+                            if (uiState.isSending) {
+                                CircularProgressIndicator(
+                                    color = Color.White,
+                                    strokeWidth = 2.dp,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = Icons.Default.Send,
+                                    contentDescription = "Send",
+                                    tint = if (inputText.isNotBlank()) Slate950 else Slate500,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -807,12 +1009,15 @@ fun MessageBubble(
     message: CommunityMessage,
     baseUrl: String = "",
     isMe: Boolean,
+    showSenderHeader: Boolean = true,
+    showAvatar: Boolean = true,
     currentUserName: String,
     directory: List<DirectoryPerson> = emptyList(),
     onImageClick: (String) -> Unit = {},
     onLongClick: () -> Unit,
     onReactionClick: (String) -> Unit
 ) {
+    val formattedTime = remember(message.createdAt) { formatMessageTime(message.createdAt) }
     val myName = currentUserName.trim().lowercase()
     val isMentioned = !isMe && myName.isNotBlank() && (
         message.content.lowercase().contains("@$myName") ||
@@ -831,150 +1036,139 @@ fun MessageBubble(
     val isOwner = message.senderType == "ADMIN" || message.senderRole.contains("Owner", ignoreCase = true)
     val badgeRole = if (isOwner) "Owner" else message.senderRole
 
+    val bubbleShape = RoundedCornerShape(
+        topStart = if (!isMe && !showSenderHeader) 6.dp else 18.dp,
+        topEnd = if (isMe && !showSenderHeader) 6.dp else 18.dp,
+        bottomStart = if (isMe) 18.dp else if (showAvatar) 4.dp else 6.dp,
+        bottomEnd = if (isMe) if (showAvatar) 4.dp else 6.dp else 18.dp
+    )
+
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = if (isMe) Arrangement.End else Arrangement.Start,
         verticalAlignment = Alignment.Bottom
     ) {
-        // Sender Avatar (if from other person)
+        // Sender Avatar (only on last message of a group from other person)
         if (!isMe) {
-            val resolvedSenderAvatar = MediaUtils.resolveMediaUrl(message.senderAvatar, baseUrl)
-            Box(
-                modifier = Modifier
-                    .size(34.dp)
-                    .clip(CircleShape)
-                    .background(
-                        Brush.linearGradient(
-                            when {
-                                isOwner -> listOf(Rose500, Amber500)
-                                message.senderType == "STAFF" -> listOf(Emerald500, Cyan500)
-                                else -> listOf(Indigo500, Purple500)
-                            }
+            if (showAvatar) {
+                val resolvedSenderAvatar = MediaUtils.resolveMediaUrl(message.senderAvatar, baseUrl)
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .clip(CircleShape)
+                        .background(
+                            Brush.linearGradient(
+                                when {
+                                    isOwner -> listOf(Rose500, Amber500)
+                                    message.senderType == "STAFF" -> listOf(Emerald500, Cyan500)
+                                    else -> listOf(Indigo500, Purple500)
+                                }
+                            )
                         )
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                if (!resolvedSenderAvatar.isNullOrBlank()) {
-                    AsyncImage(
-                        model = resolvedSenderAvatar,
-                        contentDescription = cleanSenderName,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .size(34.dp)
-                            .clip(CircleShape)
-                    )
-                } else {
-                    Text(
-                        text = cleanSenderName.take(2).uppercase(),
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
+                        .border(1.dp, Color.White.copy(alpha = 0.15f), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (!resolvedSenderAvatar.isNullOrBlank()) {
+                        AsyncImage(
+                            model = resolvedSenderAvatar,
+                            contentDescription = cleanSenderName,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(34.dp)
+                                .clip(CircleShape)
                         )
-                    )
+                    } else {
+                        Text(
+                            text = cleanSenderName.take(2).uppercase(),
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
+                        )
+                    }
                 }
+            } else {
+                Spacer(modifier = Modifier.width(34.dp))
             }
             Spacer(modifier = Modifier.width(8.dp))
         }
 
         // Bubble Content Column
         Column(
-            modifier = Modifier.widthIn(max = 280.dp),
+            modifier = Modifier.widthIn(max = 285.dp),
             horizontalAlignment = if (isMe) Alignment.End else Alignment.Start
         ) {
-            // Sender Name and Badge
-            if (!isMe) {
+            // Sender Name and Badge (only on first message in a group)
+            if (!isMe && showSenderHeader) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
                     modifier = Modifier.padding(bottom = 3.dp, start = 4.dp)
                 ) {
                     Text(
                         text = cleanSenderName,
                         style = MaterialTheme.typography.labelMedium.copy(
                             fontWeight = FontWeight.Bold,
-                            color = Slate300
+                            color = Slate200
                         )
                     )
                     Surface(
                         color = when {
-                            isOwner -> Rose500.copy(alpha = 0.2f)
-                            message.senderType == "STAFF" -> Emerald500.copy(alpha = 0.2f)
+                            isOwner -> Rose500.copy(alpha = 0.18f)
+                            message.senderType == "STAFF" -> Emerald500.copy(alpha = 0.18f)
                             else -> Slate700
                         },
-                        shape = RoundedCornerShape(4.dp)
+                        shape = RoundedCornerShape(6.dp)
                     ) {
                         Text(
                             text = badgeRole,
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontSize = 9.sp,
+                                fontWeight = FontWeight.SemiBold,
                                 color = when {
                                     isOwner -> Rose400
                                     message.senderType == "STAFF" -> Emerald400
                                     else -> Slate300
                                 }
                             ),
-                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
+                            modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
                         )
                     }
-                }
-            } else {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    modifier = Modifier.padding(bottom = 3.dp, end = 4.dp)
-                ) {
-                    Text(
-                        text = "You",
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = Slate400
-                        )
-                    )
                 }
             }
 
             // Bubble Card
             Box(
                 modifier = Modifier
-                    .clip(
-                        RoundedCornerShape(
-                            topStart = 16.dp,
-                            topEnd = 16.dp,
-                            bottomStart = if (isMe) 16.dp else 4.dp,
-                            bottomEnd = if (isMe) 4.dp else 16.dp
-                        )
-                    )
+                    .clip(bubbleShape)
                     .background(
-                        if (isMe) Emerald600
-                        else Slate900
+                        if (isMe) {
+                            Brush.linearGradient(listOf(Emerald600, Emerald700))
+                        } else {
+                            Brush.linearGradient(listOf(Slate800, Slate900))
+                        }
                     )
                     .border(
                         if (isMentioned) 1.5.dp else 1.dp,
                         when {
                             isMentioned -> Cyan400
-                            isMe -> Emerald500.copy(alpha = 0.3f)
+                            isMe -> Emerald400.copy(alpha = 0.25f)
                             else -> CardBorder
                         },
-                        RoundedCornerShape(
-                            topStart = 16.dp,
-                            topEnd = 16.dp,
-                            bottomStart = if (isMe) 16.dp else 4.dp,
-                            bottomEnd = if (isMe) 4.dp else 16.dp
-                        )
+                        bubbleShape
                     )
                     .combinedClickable(
                         onClick = {},
                         onLongClick = onLongClick
                     )
-                    .padding(12.dp)
+                    .padding(horizontal = 12.dp, vertical = 9.dp)
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     // Pinged You Indicator
                     if (isMentioned) {
                         Surface(
                             color = Cyan500.copy(alpha = 0.15f),
-                            shape = RoundedCornerShape(4.dp),
+                            shape = RoundedCornerShape(6.dp),
                             border = androidx.compose.foundation.BorderStroke(1.dp, Cyan400.copy(alpha = 0.4f)),
                             modifier = Modifier.padding(bottom = 2.dp)
                         ) {
@@ -1003,13 +1197,22 @@ fun MessageBubble(
 
                     // Quoted Reply (if replying)
                     if (message.replyTo != null) {
-                        Box(
+                        Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(if (isMe) Emerald700 else Slate800)
-                                .padding(8.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(if (isMe) Emerald800.copy(alpha = 0.65f) else Slate950.copy(alpha = 0.6f))
+                                .padding(horizontal = 8.dp, vertical = 6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
+                            Box(
+                                modifier = Modifier
+                                    .width(3.dp)
+                                    .height(28.dp)
+                                    .clip(RoundedCornerShape(2.dp))
+                                    .background(if (isMe) Color.White.copy(alpha = 0.85f) else Emerald400)
+                            )
                             Column {
                                 Text(
                                     text = message.replyTo.senderName,
@@ -1046,12 +1249,13 @@ fun MessageBubble(
                             text = buildFormattedMessageContent(message.content, isMe),
                             style = MaterialTheme.typography.bodyMedium.copy(
                                 color = if (isMe) Color.White else Slate100,
-                                fontSize = 14.sp
+                                fontSize = 14.sp,
+                                lineHeight = 20.sp
                             )
                         )
                     }
 
-                    // Pinned Indicator & Timestamp
+                    // Pinned Indicator, Timestamp & Read Check
                     Row(
                         modifier = Modifier.align(Alignment.End),
                         verticalAlignment = Alignment.CenterVertically,
@@ -1062,7 +1266,24 @@ fun MessageBubble(
                                 imageVector = Icons.Default.PushPin,
                                 contentDescription = "Pinned",
                                 tint = if (isMe) Slate200 else Amber400,
-                                modifier = Modifier.size(12.dp)
+                                modifier = Modifier.size(11.dp)
+                            )
+                        }
+                        if (formattedTime.isNotBlank()) {
+                            Text(
+                                text = formattedTime,
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    color = if (isMe) Color.White.copy(alpha = 0.78f) else Slate400,
+                                    fontSize = 10.sp
+                                )
+                            )
+                        }
+                        if (isMe) {
+                            Icon(
+                                imageVector = Icons.Default.DoneAll,
+                                contentDescription = "Sent",
+                                tint = Color.White.copy(alpha = 0.85f),
+                                modifier = Modifier.size(13.dp)
                             )
                         }
                     }
@@ -1305,5 +1526,30 @@ fun buildFormattedMessageContent(
         if (lastIdx < content.length) {
             append(content.substring(lastIdx))
         }
+    }
+}
+
+private fun formatMessageTime(isoDate: String): String {
+    return try {
+        val instant = Instant.parse(isoDate)
+        val localTime = instant.atZone(ZoneId.systemDefault()).toLocalTime()
+        localTime.format(DateTimeFormatter.ofPattern("h:mm a", Locale.getDefault()))
+    } catch (_: Exception) {
+        ""
+    }
+}
+
+private fun formatDateHeader(isoDate: String): String? {
+    return try {
+        val instant = Instant.parse(isoDate)
+        val date = instant.atZone(ZoneId.systemDefault()).toLocalDate()
+        val today = LocalDate.now()
+        when (date) {
+            today -> "Today"
+            today.minusDays(1) -> "Yesterday"
+            else -> date.format(DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.getDefault()))
+        }
+    } catch (_: Exception) {
+        null
     }
 }

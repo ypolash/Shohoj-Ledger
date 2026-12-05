@@ -25,45 +25,43 @@ export async function GET(request: Request) {
     // Private / Internal Preview Channel
     if (isPreview) {
       return NextResponse.json({
-        appName: 'Shohoj Staff (Beta Preview)',
+        appName: 'Shohoj Staff (Preview)',
         appId: 'com.shohoj.staff',
-        versionCode: 43,
-        versionName: '1.7.8-beta',
+        versionCode: 44,
+        versionName: '1.7.9',
         channel: 'preview',
         minVersion: '1.0.0',
-        title: 'Shohoj Staff v1.7.8 Beta — Break Dismiss & Ledger Updates',
+        title: 'Shohoj Staff v1.7.9 — Redesigned Chat UI & Performance',
         releaseNotes: [
+          '💬 Redesigned Team Chat UI: Modern gradient bubbles, grouped messages, date separator pills, and timestamps',
+          '✨ Upgraded Pill Composer: Inline @mention & #task quick chips with sleek attachment controls',
           '🍽️ Single-Click Break Dismiss: Ending break instantly dismisses countdown banner and hides prompt for the day',
           '✅ Task Checklist Fix: Resolved issue where ticking task checklist checkboxes would revert after 2 seconds',
-          '⚡ Robust Mobile Task Sync: Added multi-layer authentication fallback and resilient state merging for task updates',
-          '🔄 Absent Approval Data Sync: Instant synchronization of HR absent approvals, regularizations, and fine waivers to mobile',
-          '⏱️ Left-Side Chat Head Timer: Floating draggable countdown widget placed on the app left side across all screens',
-          '📶 Enforced Office Wi-Fi Reconnect: Real-time Wi-Fi compliance checking requiring employees to reconnect to company Wi-Fi within break time'
+          '⏱️ Left-Side Chat Head Timer: Floating draggable countdown widget placed on the app left side across all screens'
         ],
-        downloadUrl: `${baseUrl}/downloads/shohoj-staff-v1.7.8-beta.apk?v=43`,
+        downloadUrl: `${baseUrl}/downloads/shohoj-staff-v1.7.9.apk?v=44`,
         fileSize: '12.8 MB',
         isForceUpdate: false,
         publishedAt: new Date().toISOString()
       });
     }
 
-    // Default Public Production Version (Shohoj Staff v1.7.8 Beta)
+    // Default Public Production Version (Shohoj Staff v1.7.9)
     return NextResponse.json({
       appName: 'Shohoj Staff',
       appId: 'com.shohoj.staff',
-      versionCode: 43,
-      versionName: '1.7.8-beta',
+      versionCode: 44,
+      versionName: '1.7.9',
       minVersion: '1.0.0',
-      title: 'Shohoj Staff v1.7.8 Beta Available',
+      title: 'Shohoj Staff v1.7.9 Available',
       releaseNotes: [
+        '💬 Redesigned Team Chat UI: Modern gradient bubbles, grouped messages, date separator pills, and timestamps',
+        '✨ Upgraded Pill Composer: Inline @mention & #task quick chips with sleek attachment controls',
         '🍽️ Single-Click Break Dismiss: Ending break instantly dismisses countdown banner and hides prompt for the day',
         '✅ Task Checklist Fix: Resolved issue where ticking task checklist checkboxes would revert after 2 seconds',
-        '⚡ Robust Mobile Task Sync: Added multi-layer authentication fallback and resilient state merging for task updates',
-        '🔄 Absent Approval Data Sync: Instant synchronization of HR absent approvals, regularizations, and fine waivers to mobile',
-        '⏱️ Left-Side Chat Head Timer: Floating draggable countdown widget placed on the app left side across all screens',
-        '📶 Enforced Office Wi-Fi Reconnect: Real-time Wi-Fi compliance checking requiring employees to reconnect to company Wi-Fi within break time'
+        '⏱️ Left-Side Chat Head Timer: Floating draggable countdown widget placed on the app left side across all screens'
       ],
-      downloadUrl: `${baseUrl}/downloads/shohoj-staff-v1.7.8-beta.apk?v=43`,
+      downloadUrl: `${baseUrl}/downloads/shohoj-staff-v1.7.9.apk?v=44`,
       fileSize: '12.8 MB',
       isForceUpdate: false,
       publishedAt: new Date().toISOString()

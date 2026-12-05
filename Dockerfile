@@ -8,7 +8,7 @@ WORKDIR /app
 # Install dependencies
 FROM base AS deps
 COPY package.json package-lock.json ./
-RUN npm ci --no-audit --ignore-engines
+RUN npm ci --no-audit --ignore-engines --fetch-retries=5 --fetch-retry-mintimeout=5000 --maxsockets=4 || npm ci --no-audit --ignore-engines --fetch-retries=5 --maxsockets=2
 
 # Build application
 FROM base AS builder

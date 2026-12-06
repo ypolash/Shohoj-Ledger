@@ -106,7 +106,7 @@ export default function LoginPage() {
 
           <div className={styles.brandFooter}>
             <span className={styles.statusDot} />
-            <span>Operational · v2.5.0 Enterprise</span>
+            <span>Operational · v3.0.0 Enterprise</span>
           </div>
         </div>
 

@@ -81,7 +81,7 @@ export default function HomePage() {
             <div className={styles.logoIcon} />
           </div>
           <span>Shohoj Ledger</span>
-          <span className={styles.navTag}>v2.5.0</span>
+          <span className={styles.navTag}>v3.0.0</span>
         </Link>
 
         <div className={styles.navLinks}>
@@ -109,7 +109,7 @@ export default function HomePage() {
 
         <div className={styles.heroAnnouncement}>
           <span className={styles.sparkleDot} />
-          <span>⚡ Next-Gen Autonomous Enterprise ERP · v2.5.0</span>
+          <span>⚡ Next-Gen Autonomous Enterprise ERP · v3.0.0</span>
         </div>
 
         <h1 className={styles.heroTitle}>
@@ -1158,7 +1158,7 @@ export default function HomePage() {
             </p>
             <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
               <span className={styles.sparkleDot} style={{ background: "#10b981", boxShadow: "0 0 8px #10b981" }} />
-              <span style={{ fontSize: "0.8rem", color: "#94a3b8" }}>All Systems Operational · v2.5.0</span>
+              <span style={{ fontSize: "0.8rem", color: "#94a3b8" }}>All Systems Operational · v3.0.0</span>
             </div>
           </div>
 

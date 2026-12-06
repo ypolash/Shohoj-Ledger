@@ -373,13 +373,13 @@
    -------------------------------------------------------------------------- */
 .subNavHeader {
   background: var(--surface-card, #ffffff);
-  border-radius: 0px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+  border-radius: 20px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
   border: 1px solid var(--border-main, #e2e8f0);
-  padding: 4px 8px 4px 6px;
+  padding: 6px 10px 6px 8px;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   width: 100%;
   scrollbar-width: none !important;
   -ms-overflow-style: none !important;
@@ -393,12 +393,13 @@
 
 .circleBadge {
   flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  min-width: 32px;
-  background: var(--text-main, #0f172a);
-  color: var(--bg-main, #ffffff);
-  border-radius: 50% !important;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  background: rgba(16, 185, 129, 0.12);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  border-radius: 12px !important;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -427,16 +428,16 @@
 }
 
 .navLinkItem {
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 500;
   color: var(--text-secondary, #475569);
   text-decoration: none;
   transition: all 0.15s ease;
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 5px 8px;
-  border-radius: 0px;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 10px;
   background: transparent;
   white-space: nowrap;
   flex-shrink: 0;
@@ -450,12 +451,12 @@
 .navLinkItemActive {
   font-weight: 600;
   color: #ffffff !important;
-  background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
-  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+  background: linear-gradient(135deg, #10b981, #059669) !important;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
 }
 
 .navLinkItemActive:hover {
-  background: linear-gradient(135deg, #1d4ed8, #1e40af) !important;
+  background: linear-gradient(135deg, #059669, #047857) !important;
   color: #ffffff !important;
 }
 

@@ -79,9 +79,9 @@ export default function HRLayout({ children }: { children: React.ReactNode }) {
           padding: '6px 14px',
           borderRadius: '10px',
           background: isActive
-            ? 'linear-gradient(135deg, #2563eb, #1d4ed8)'
+            ? 'linear-gradient(135deg, #10b981, #059669)'
             : 'transparent',
-          boxShadow: isActive ? '0 2px 8px rgba(37, 99, 235, 0.35)' : 'none',
+          boxShadow: isActive ? '0 4px 12px rgba(16, 185, 129, 0.3)' : 'none',
           whiteSpace: 'nowrap',
           flexShrink: 0,
         }}
@@ -109,15 +109,18 @@ export default function HRLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
-      {/* Flat 2-Line Categorized Nav Header */}
+      {/* Floating 2-Line Categorized Nav Header */}
       <header style={{
         background: 'var(--surface-card)',
-        borderBottom: '1px solid var(--border-main)',
-        padding: '12px 24px',
+        border: '1px solid var(--border-main)',
+        borderRadius: '20px',
+        margin: '16px 24px 0 24px',
+        padding: '14px 20px',
         display: 'flex',
         flexDirection: 'column',
-        gap: '8px',
+        gap: '10px',
         flexShrink: 0,
+        boxShadow: '0 4px 16px rgba(15, 23, 42, 0.04)',
       }}>
         {/* Row 1: Workforce & Structure */}
         <div style={{
@@ -213,7 +216,7 @@ export default function HRLayout({ children }: { children: React.ReactNode }) {
       </header>
 
       {/* Main content */}
-      <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '16px 20px', background: 'var(--surface-bg)', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '18px 24px', background: 'var(--surface-bg)', display: 'flex', flexDirection: 'column' }}>
         {children}
       </div>
     </div>

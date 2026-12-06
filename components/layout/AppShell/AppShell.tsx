@@ -1,6 +1,8 @@
 "use client";
 
 import React from 'react';
+import { usePathname } from 'next/navigation';
+import { motion } from 'motion/react';
 import { useUI } from '@/lib/contexts/UIContext';
 import styles from './AppShell.module.css';
 import { Sidebar } from '../Sidebar/Sidebar';
@@ -16,6 +18,7 @@ interface AppShellProps {
 
 export function AppShell({ children, businessType = 'Product + Service', companyName = 'Shohoj Ledger', logoUrl = null, defaultPreset }: AppShellProps) {
   const { sidebarOpen, isMobile, setSidebarOpen } = useUI();
+  const pathname = usePathname();
 
   return (
     <div className={styles.appShell}>
@@ -38,7 +41,15 @@ export function AppShell({ children, businessType = 'Product + Service', company
         <Topbar />
         
         <main className={styles.mainContent}>
-          {children}
+          <motion.div
+            key={pathname}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            style={{ height: '100%' }}
+          >
+            {children}
+          </motion.div>
         </main>
       </div>
 

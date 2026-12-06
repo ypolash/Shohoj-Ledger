@@ -46,29 +46,30 @@ export default function CRMLayout({ children }: { children: React.ReactNode }) {
         <header
           style={{
             background: "var(--surface-card)",
-            borderRadius: "50px",
-            boxShadow: "0 4px 16px rgba(0,0,0,0.06)",
+            borderRadius: "20px",
+            boxShadow: "0 4px 16px rgba(15, 23, 42, 0.05)",
             border: "1px solid var(--border-main)",
-            padding: "6px 12px 6px 6px",
+            padding: "8px 12px 8px 8px",
             display: "flex",
             alignItems: "center",
             gap: "12px",
             overflowX: "auto",
           }}
         >
-          {/* Left Side Pill Badge (Current Section) */}
+          {/* Left Side Section Badge */}
           <div
             style={{
               flexShrink: 0,
-              background: "var(--text-main)",
-              color: "var(--bg-main)",
-              padding: "7px 18px",
-              borderRadius: "50px",
+              background: "rgba(16, 185, 129, 0.12)",
+              color: "#10b981",
+              border: "1px solid rgba(16, 185, 129, 0.25)",
+              padding: "7px 16px",
+              borderRadius: "14px",
               display: "flex",
               alignItems: "center",
               gap: "8px",
               fontWeight: 700,
-              fontSize: "14px",
+              fontSize: "13.5px",
               whiteSpace: "nowrap",
             }}
           >
@@ -109,12 +110,12 @@ export default function CRMLayout({ children }: { children: React.ReactNode }) {
                     display: "flex",
                     alignItems: "center",
                     gap: "6px",
-                    padding: "6px 14px",
-                    borderRadius: "20px",
+                    padding: "7px 14px",
+                    borderRadius: "12px",
                     background: active
-                      ? "linear-gradient(135deg, #2563eb, #1d4ed8)"
+                      ? "linear-gradient(135deg, #10b981, #059669)"
                       : "transparent",
-                    boxShadow: active ? "0 2px 8px rgba(37, 99, 235, 0.35)" : "none",
+                    boxShadow: active ? "0 4px 12px rgba(16, 185, 129, 0.3)" : "none",
                     whiteSpace: "nowrap",
                     flexShrink: 0,
                   }}

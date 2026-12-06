@@ -1,6 +1,7 @@
 "use client";
 
 import React from 'react';
+import { motion } from 'motion/react';
 import styles from '../dashboard.module.css';
 
 type MonthlyData = {
@@ -85,11 +86,18 @@ export function KPICards({ data, role }: KPICardsProps) {
     ? (((data.totalIncome - data.totalExpenses) / data.totalIncome) * 100).toFixed(1)
     : '0.0';
 
+  const cardAnim = (idx: number) => ({
+    initial: { opacity: 0, y: 16, scale: 0.98 },
+    animate: { opacity: 1, y: 0, scale: 1 },
+    transition: { duration: 0.35, delay: idx * 0.06, ease: [0.22, 1, 0.36, 1] as const },
+    whileHover: { y: -4, transition: { duration: 0.18 } },
+  });
+
   return (
     <div className={styles.kpiGrid}>
       {/* 1. Total Income */}
       {showFinance && (
-        <div className={`${styles.kpiCard} ${styles.kpiGlowIncome}`}>
+        <motion.div className={`${styles.kpiCard} ${styles.kpiGlowIncome}`} {...cardAnim(0)}>
           <div className={styles.kpiTopRow}>
             <div className={styles.kpiIconWrapper} style={{ background: 'rgba(16, 185, 129, 0.12)', border: '1px solid rgba(16, 185, 129, 0.25)' }}>
               <span className="material-symbols-outlined" style={{ color: '#34d399', fontSize: '22px' }}>
@@ -111,12 +119,12 @@ export function KPICards({ data, role }: KPICardsProps) {
             <span>Net Margin: <strong style={{ color: Number(netMargin) >= 0 ? '#34d399' : '#f87171' }}>{netMargin}%</strong></span>
             <span className={styles.kpiTag}>Recorded Cash</span>
           </div>
-        </div>
+        </motion.div>
       )}
 
       {/* 2. Total Expenses */}
       {showFinance && (
-        <div className={`${styles.kpiCard} ${styles.kpiGlowExpense}`}>
+        <motion.div className={`${styles.kpiCard} ${styles.kpiGlowExpense}`} {...cardAnim(1)}>
           <div className={styles.kpiTopRow}>
             <div className={styles.kpiIconWrapper} style={{ background: 'rgba(239, 68, 68, 0.12)', border: '1px solid rgba(239, 68, 68, 0.25)' }}>
               <span className="material-symbols-outlined" style={{ color: '#f87171', fontSize: '22px' }}>
@@ -138,12 +146,12 @@ export function KPICards({ data, role }: KPICardsProps) {
             <span>Approved & Posted</span>
             <span className={styles.kpiTag}>Operational Cost</span>
           </div>
-        </div>
+        </motion.div>
       )}
 
       {/* 3. Reserve Balance */}
       {showFinance && (
-        <div className={`${styles.kpiCard} ${styles.kpiGlowPrimary}`}>
+        <motion.div className={`${styles.kpiCard} ${styles.kpiGlowPrimary}`} {...cardAnim(2)}>
           <div className={styles.kpiTopRow}>
             <div className={styles.kpiIconWrapper} style={{ background: 'rgba(59, 130, 246, 0.12)', border: '1px solid rgba(59, 130, 246, 0.25)' }}>
               <span className="material-symbols-outlined" style={{ color: '#60a5fa', fontSize: '22px' }}>
@@ -163,12 +171,12 @@ export function KPICards({ data, role }: KPICardsProps) {
             <span>Liquid Capital</span>
             <span className={styles.kpiTag}>Available Reserves</span>
           </div>
-        </div>
+        </motion.div>
       )}
 
       {/* 6. Inventory Metric */}
       {showInventory && (
-        <div className={`${styles.kpiCard} ${styles.kpiGlowPrimary}`}>
+        <motion.div className={`${styles.kpiCard} ${styles.kpiGlowPrimary}`} {...cardAnim(3)}>
           <div className={styles.kpiTopRow}>
             <div className={styles.kpiIconWrapper} style={{ background: 'rgba(99, 102, 241, 0.15)', border: '1px solid rgba(99, 102, 241, 0.3)' }}>
               <span className="material-symbols-outlined" style={{ color: '#818cf8', fontSize: '24px' }}>inventory_2</span>
@@ -186,12 +194,12 @@ export function KPICards({ data, role }: KPICardsProps) {
             <span>Warehouse Assets</span>
             <span>FIFO Valuation</span>
           </div>
-        </div>
+        </motion.div>
       )}
 
       {/* 7. Active Projects Metric */}
       {showProjects && (
-        <div className={`${styles.kpiCard} ${styles.kpiGlowPrimary}`}>
+        <motion.div className={`${styles.kpiCard} ${styles.kpiGlowPrimary}`} {...cardAnim(4)}>
           <div className={styles.kpiTopRow}>
             <div className={styles.kpiIconWrapper} style={{ background: 'rgba(168, 85, 247, 0.15)', border: '1px solid rgba(168, 85, 247, 0.3)' }}>
               <span className="material-symbols-outlined" style={{ color: '#c084fc', fontSize: '24px' }}>account_tree</span>
@@ -209,7 +217,7 @@ export function KPICards({ data, role }: KPICardsProps) {
             <span>Ongoing Milestones</span>
             <span>Client Deliverables</span>
           </div>
-        </div>
+        </motion.div>
       )}
     </div>
   );

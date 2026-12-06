@@ -15,7 +15,14 @@ interface UIContextType {
   setPageTitleOverride: (title: string | null) => void;
 }
 
-const UIContext = createContext<UIContextType | undefined>(undefined);
+const UIContextKey = Symbol.for('shohoj-ledger.ui-context');
+const globalForUI = globalThis as typeof globalThis & {
+  [UIContextKey]?: React.Context<UIContextType | undefined>;
+};
+
+const UIContext =
+  globalForUI[UIContextKey] ??
+  (globalForUI[UIContextKey] = createContext<UIContextType | undefined>(undefined));
 
 import { usePathname } from 'next/navigation';
 

@@ -2,8 +2,9 @@
   width: 100%;
   overflow: auto;
   border: 1px solid var(--border-main);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-xl);
   background-color: var(--surface-main);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
 }
 
 .table {

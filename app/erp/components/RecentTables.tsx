@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { motion } from 'motion/react';
 import styles from '../dashboard.module.css';
 
 interface RecentTablesProps {
@@ -28,7 +29,12 @@ export function RecentTables({ data, role }: RecentTablesProps) {
   const transactions = data.recentTransactions || [];
 
   return (
-    <div className={styles.panelCard}>
+    <motion.div
+      className={styles.panelCard}
+      initial={{ opacity: 0, y: 18 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+    >
       <div className={styles.panelHeader}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <h3 className={styles.panelTitle}>
@@ -44,7 +50,7 @@ export function RecentTables({ data, role }: RecentTablesProps) {
               background: 'rgba(59, 130, 246, 0.15)',
               color: '#60a5fa',
               padding: '2px 8px',
-              borderRadius: '0',
+              borderRadius: '9999px',
               border: '1px solid rgba(59, 130, 246, 0.25)'
             }}
           >
@@ -96,7 +102,7 @@ export function RecentTables({ data, role }: RecentTablesProps) {
                           style={{
                             width: '34px',
                             height: '34px',
-                            borderRadius: '0',
+                            borderRadius: '10px',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -181,7 +187,7 @@ export function RecentTables({ data, role }: RecentTablesProps) {
                           padding: '6px 12px',
                           background: '#2563eb',
                           color: '#ffffff',
-                          borderRadius: '0'
+                          borderRadius: '10px'
                         }}
                       >
                         + Record Income
@@ -195,7 +201,7 @@ export function RecentTables({ data, role }: RecentTablesProps) {
                           background: 'rgba(30, 41, 59, 0.8)',
                           color: '#f8fafc',
                           border: '1px solid rgba(255, 255, 255, 0.1)',
-                          borderRadius: '0'
+                          borderRadius: '10px'
                         }}
                       >
                         + New Expense
@@ -208,6 +214,6 @@ export function RecentTables({ data, role }: RecentTablesProps) {
           </tbody>
         </table>
       </div>
-    </div>
+    </motion.div>
   );
 }

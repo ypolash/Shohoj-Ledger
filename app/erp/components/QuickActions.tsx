@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { motion } from 'motion/react';
 import styles from '../dashboard.module.css';
 
 interface QuickActionsProps {
@@ -154,7 +155,12 @@ export function QuickActions({ role }: QuickActionsProps) {
   if (visibleActions.length === 0) return null;
 
   return (
-    <div className={styles.quickCommandBar}>
+    <motion.div
+      className={styles.quickCommandBar}
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
+    >
       <div className={styles.commandBarHeader}>
         <div className={styles.commandBarTitle}>
           <span className="material-symbols-outlined" style={{ fontSize: '18px', color: '#60a5fa' }}>
@@ -169,25 +175,34 @@ export function QuickActions({ role }: QuickActionsProps) {
 
       <div className={styles.actionsGrid}>
         {visibleActions.map((action, idx) => (
-          <Link href={action.href} key={idx} className={styles.actionPill}>
-            <div
-              className={styles.actionIconBox}
-              style={{
-                background: action.bgColor,
-                border: `1px solid ${action.borderColor}`
-              }}
-            >
-              <span className="material-symbols-outlined" style={{ color: action.color, fontSize: '20px' }}>
-                {action.icon}
-              </span>
-            </div>
-            <div className={styles.actionInfo}>
-              <span className={styles.actionLabel}>{action.label}</span>
-              <span className={styles.actionSub}>{action.sub}</span>
-            </div>
-          </Link>
+          <motion.div
+            key={idx}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25, delay: 0.04 * idx, ease: [0.22, 1, 0.36, 1] }}
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.98 }}
+          >
+            <Link href={action.href} className={styles.actionPill}>
+              <div
+                className={styles.actionIconBox}
+                style={{
+                  background: action.bgColor,
+                  border: `1px solid ${action.borderColor}`
+                }}
+              >
+                <span className="material-symbols-outlined" style={{ color: action.color, fontSize: '20px' }}>
+                  {action.icon}
+                </span>
+              </div>
+              <div className={styles.actionInfo}>
+                <span className={styles.actionLabel}>{action.label}</span>
+                <span className={styles.actionSub}>{action.sub}</span>
+              </div>
+            </Link>
+          </motion.div>
         ))}
       </div>
-    </div>
+    </motion.div>
   );
 }

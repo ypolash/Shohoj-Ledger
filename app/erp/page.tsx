@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { motion } from "motion/react";
 import { PageContainer } from "@/components/layout/PageContainer/PageContainer";
 import styles from "./dashboard.module.css";
 
@@ -143,7 +144,12 @@ export default function DashboardIndex() {
     <PageContainer>
       <div className={styles.dashboardWrapper}>
         {/* Top Executive Header */}
-        <div className={styles.topHeader}>
+        <motion.div
+          className={styles.topHeader}
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+        >
           <div className={styles.headerTopRow}>
             <div className={styles.headerTitleGroup}>
               <div className={styles.headerGreetingRow}>
@@ -178,7 +184,7 @@ export default function DashboardIndex() {
               </div>
             </div>
           </div>
-        </div>
+        </motion.div>
 
         {/* Quick Command Bar */}
         <QuickActions role={role} />

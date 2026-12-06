@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { motion, AnimatePresence } from 'motion/react';
 import { useUI } from '@/lib/contexts/UIContext';
 import styles from './Sidebar.module.css';
 import { 
@@ -23,7 +24,9 @@ import {
   LogOut,
   ChevronsUpDown,
   Moon,
-  GraduationCap
+  GraduationCap,
+  ChevronRight,
+  ChevronLeft
 } from 'lucide-react';
 import { OfficeOffModal } from '@/components/hr/OfficeOffModal';
 
@@ -35,8 +38,8 @@ interface SidebarProps {
 }
 
 export function Sidebar({ businessType = 'Product + Service', companyName = 'Shohoj Ledger', logoUrl = null, defaultPreset }: SidebarProps) {
-  const { sidebarOpen, isMobile } = useUI();
-  const [isHovered, setIsHovered] = useState(false);
+  const { sidebarOpen, isMobile, toggleSidebar } = useUI();
+  const [hoveredTooltip, setHoveredTooltip] = useState<{ label: string; top: number; left: number } | null>(null);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [isOfficeOffModalOpen, setIsOfficeOffModalOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<any>(null);
@@ -45,7 +48,19 @@ export function Sidebar({ businessType = 'Product + Service', companyName = 'Sho
   const router = useRouter();
   const profileMenuRef = useRef<HTMLDivElement>(null);
 
-  const isExpanded = sidebarOpen || isHovered;
+  const isExpanded = sidebarOpen;
+
+  const showTooltip = (label: string, e: React.MouseEvent<HTMLElement>) => {
+    if (isExpanded || isMobile) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    setHoveredTooltip({
+      label,
+      top: rect.top + rect.height / 2,
+      left: rect.right + 14,
+    });
+  };
+
+  const hideTooltip = () => setHoveredTooltip(null);
 
   useEffect(() => {
     if (defaultPreset) {
@@ -147,40 +162,146 @@ export function Sidebar({ businessType = 'Product + Service', companyName = 'Sho
     <aside 
       className={sidebarClass} 
       aria-label="Main Navigation"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
     >
+      <div className={styles.railHeader}>
+        <Link href="/erp" className={styles.railLogoLink} title={companyName}>
+          <div className={styles.railLogoBadge}>
+            {logoUrl ? (
+              <img src={logoUrl} alt={companyName} className={styles.railLogoImg} />
+            ) : (
+              <span>🦉</span>
+            )}
+          </div>
+          {isExpanded && (
+            <motion.span
+              initial={{ opacity: 0, x: -6 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -6 }}
+              transition={{ duration: 0.18 }}
+              className={styles.railBrandTitle}
+            >
+              {companyName}
+            </motion.span>
+          )}
+        </Link>
+        {!isMobile && (
+          <button
+            type="button"
+            onClick={() => {
+              hideTooltip();
+              toggleSidebar();
+            }}
+            className={styles.railToggleBtn}
+            title={isExpanded ? 'Collapse to icon rail' : 'Expand sidebar'}
+            aria-label={isExpanded ? 'Collapse sidebar' : 'Expand sidebar'}
+          >
+            {isExpanded ? <ChevronLeft size={14} /> : <ChevronRight size={14} />}
+          </button>
+        )}
+      </div>
+
       <div className={styles.navContainer}>
         <nav className={styles.navGroup}>
           {isExpanded && <div className={styles.sectionHeader}>Main</div>}
-          {navItems.map((item) => (
-            <Link 
-              key={item.href} 
-              href={item.href}
-              className={`${styles.navItem} ${isActive(item.href) ? styles.active : ''}`}
-              title={!isExpanded ? item.name : undefined}
-            >
-              <item.icon size={20} className={styles.navIcon} />
-              {isExpanded && <span className={styles.navText}>{item.name}</span>}
-            </Link>
-          ))}
+          {navItems.map((item) => {
+            const active = isActive(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`${styles.navItem} ${active ? styles.active : ''}`}
+                onMouseEnter={(e) => showTooltip(item.name, e)}
+                onMouseLeave={hideTooltip}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="sidebarActivePill"
+                    className={styles.activePill}
+                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                  />
+                )}
+                <span className={styles.navIconWrap}>
+                  <item.icon size={19} className={styles.navIcon} />
+                </span>
+                <AnimatePresence initial={false}>
+                  {isExpanded && (
+                    <motion.span
+                      initial={{ opacity: 0, x: -6 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -6 }}
+                      transition={{ duration: 0.15 }}
+                      className={styles.navText}
+                    >
+                      {item.name}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              </Link>
+            );
+          })}
         </nav>
 
         <nav className={styles.navGroup}>
           {isExpanded && <div className={styles.sectionHeader}>System</div>}
-          {adminItems.map((item) => (
-            <Link 
-              key={item.href} 
-              href={item.href}
-              className={`${styles.navItem} ${isActive(item.href) ? styles.active : ''}`}
-              title={!isExpanded ? item.name : undefined}
-            >
-              <item.icon size={20} className={styles.navIcon} />
-              {isExpanded && <span className={styles.navText}>{item.name}</span>}
-            </Link>
-          ))}
+          {adminItems.map((item) => {
+            const active = isActive(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`${styles.navItem} ${active ? styles.active : ''}`}
+                onMouseEnter={(e) => showTooltip(item.name, e)}
+                onMouseLeave={hideTooltip}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="sidebarActivePill"
+                    className={styles.activePill}
+                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                  />
+                )}
+                <span className={styles.navIconWrap}>
+                  <item.icon size={19} className={styles.navIcon} />
+                </span>
+                <AnimatePresence initial={false}>
+                  {isExpanded && (
+                    <motion.span
+                      initial={{ opacity: 0, x: -6 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -6 }}
+                      transition={{ duration: 0.15 }}
+                      className={styles.navText}
+                    >
+                      {item.name}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              </Link>
+            );
+          })}
         </nav>
       </div>
+
+      {/* Animated Floating Tooltip for Fixed Icon Rail */}
+      <AnimatePresence>
+        {hoveredTooltip && !isExpanded && !isMobile && (
+          <motion.div
+            key={hoveredTooltip.label}
+            initial={{ opacity: 0, x: -8, scale: 0.94 }}
+            animate={{ opacity: 1, x: 0, scale: 1 }}
+            exit={{ opacity: 0, x: -6, scale: 0.96 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            className={styles.floatingTooltip}
+            style={{
+              top: hoveredTooltip.top,
+              left: hoveredTooltip.left,
+            }}
+            role="tooltip"
+          >
+            {hoveredTooltip.label}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Bottom Title / Profile Trigger Under Settings */}
       <div className={styles.sidebarFooter} ref={profileMenuRef}>

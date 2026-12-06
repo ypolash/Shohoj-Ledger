@@ -80,7 +80,7 @@ export function Topbar() {
     const isLast = index === paths.length - 1;
     const isUuid = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(path) || (path.length > 20 && !path.includes(' '));
     
-    let name = path.charAt(0).toUpperCase() + path.slice(1).replace(/-/g, ' ');
+    let name = path.toLowerCase() === 'erp' ? 'ERP' : path.charAt(0).toUpperCase() + path.slice(1).replace(/-/g, ' ');
 
     if (isUuid) {
       const prevPath = index > 0 ? paths[index - 1] : '';
@@ -126,15 +126,20 @@ export function Topbar() {
           
           <nav className={styles.breadcrumbs} aria-label="Breadcrumb">
             {breadcrumbs.map((crumb, i) => (
-              crumb.isLast ? (
-                <div key={i} className={`${styles.breadcrumbItem} ${styles.active}`}>
-                  {crumb.name}
-                </div>
-              ) : (
-                <Link key={i} href={crumb.href} className={styles.breadcrumbItem}>
-                  {crumb.name}
-                </Link>
-              )
+              <React.Fragment key={crumb.href || i}>
+                {i > 0 && (
+                  <span className={styles.breadcrumbSeparator} aria-hidden="true" />
+                )}
+                {crumb.isLast ? (
+                  <div className={`${styles.breadcrumbItem} ${styles.active}`}>
+                    {crumb.name}
+                  </div>
+                ) : (
+                  <Link href={crumb.href} className={styles.breadcrumbItem}>
+                    {crumb.name}
+                  </Link>
+                )}
+              </React.Fragment>
             ))}
           </nav>
         </div>

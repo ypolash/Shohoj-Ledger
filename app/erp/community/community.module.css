@@ -157,13 +157,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 7px 10px;
-  border-radius: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
   color: var(--text-secondary, #475569);
   cursor: pointer;
   font-size: 0.88rem;
   font-weight: 500;
-  transition: all 0.15s ease;
+  transition: all 0.18s ease;
   text-decoration: none;
 }
 
@@ -178,14 +178,14 @@
 }
 
 .channelItemActive {
-  background: rgba(37, 99, 235, 0.08) !important;
-  color: var(--primary, #2563eb) !important;
+  background: rgba(16, 185, 129, 0.12) !important;
+  color: #059669 !important;
   font-weight: 600;
 }
 
 :global(.dark) .channelItemActive {
-  background: rgba(59, 130, 246, 0.18) !important;
-  color: #60a5fa !important;
+  background: rgba(16, 185, 129, 0.18) !important;
+  color: #34d399 !important;
 }
 
 .channelItemLeft {
@@ -202,7 +202,7 @@
 }
 
 .unreadBadge {
-  background-color: var(--primary, #2563eb);
+  background: linear-gradient(135deg, #10b981, #059669);
   color: #ffffff;
   font-size: 0.68rem;
   font-weight: 700;

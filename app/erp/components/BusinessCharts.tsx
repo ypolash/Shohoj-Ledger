@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
+import { motion } from 'motion/react';
 import { Bar, Line } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
@@ -162,7 +163,12 @@ export function BusinessCharts({ data, role }: BusinessChartsProps) {
   };
 
   return (
-    <div className={styles.chartPanel}>
+    <motion.div
+      className={styles.chartPanel}
+      initial={{ opacity: 0, y: 18 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+    >
       <div className={styles.chartHeader}>
         <div className={styles.chartTitleGroup}>
           <div className={styles.chartTitle}>
@@ -261,6 +267,6 @@ export function BusinessCharts({ data, role }: BusinessChartsProps) {
           <Line data={cashFlowData} options={chartOptions} />
         </div>
       )}
-    </div>
+    </motion.div>
   );
 }

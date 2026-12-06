@@ -34,7 +34,7 @@
 .kpiCard {
   background: var(--surface-card);
   border: 1px solid var(--border-main);
-  border-radius: 0px;
+  border-radius: 20px;
   padding: 18px 20px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
   display: flex;
@@ -69,7 +69,7 @@
 .kpiIconBox {
   width: 44px;
   height: 44px;
-  border-radius: 0px;
+  border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -82,7 +82,7 @@
 .controlsCard {
   background: var(--surface-card);
   border: 1px solid var(--border-main);
-  border-radius: 0px;
+  border-radius: 20px;
   padding: 14px 18px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
   display: flex;
@@ -121,7 +121,7 @@
   padding: 9px 12px 9px 38px;
   background: var(--surface-hover);
   border: 1px solid var(--border-main);
-  border-radius: 0px;
+  border-radius: 12px;
   color: var(--text-main);
   font-size: 13px;
   outline: none;
@@ -130,15 +130,15 @@
 }
 
 .searchInput:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  border-color: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
 }
 
 .selectInput {
   padding: 9px 14px;
   background: var(--surface-hover);
   border: 1px solid var(--border-main);
-  border-radius: 0px;
+  border-radius: 12px;
   color: var(--text-main);
   font-size: 13px;
   outline: none;
@@ -147,33 +147,35 @@
 }
 
 .selectInput:focus {
-  border-color: var(--primary);
+  border-color: #10b981;
 }
 
 .buttonGroup {
   display: flex;
   border: 1px solid var(--border-main);
-  border-radius: 0px;
+  border-radius: 12px;
+  padding: 3px;
+  gap: 2px;
   overflow: hidden;
   background: var(--surface-hover);
 }
 
 .buttonGroupItem {
-  padding: 8px 14px;
+  padding: 7px 14px;
   border: none;
   background: transparent;
   color: var(--text-secondary);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  border-radius: 0px;
+  border-radius: 9px;
   transition: all 0.15s ease;
 }
 
 .buttonGroupItemActive {
-  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  background: linear-gradient(135deg, #10b981, #059669);
   color: #ffffff;
-  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
 }
 
 .btnPrimary {
@@ -181,21 +183,21 @@
   align-items: center;
   gap: 8px;
   padding: 9px 18px;
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
   color: #ffffff;
   font-weight: 600;
   font-size: 13px;
   border: none;
-  border-radius: 0px;
+  border-radius: 12px;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
   transition: all 0.15s ease;
   white-space: nowrap;
 }
 
 .btnPrimary:hover {
   transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+  box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
 }
 
 /* --------------------------------------------------------------------------
@@ -204,9 +206,9 @@
 .tableCard {
   background: var(--surface-card);
   border: 1px solid var(--border-main);
-  border-radius: 0px;
+  border-radius: 20px;
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
 }
 
 .tableWrapper {
@@ -272,15 +274,15 @@
 .avatar {
   width: 36px;
   height: 36px;
-  border-radius: 0px;
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
   font-size: 13px;
-  background: rgba(37, 99, 235, 0.1);
-  color: #3b82f6;
-  border: 1px solid rgba(37, 99, 235, 0.2);
+  background: rgba(16, 185, 129, 0.12);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.25);
   flex-shrink: 0;
 }
 
@@ -291,7 +293,7 @@
   padding: 3px 10px;
   font-size: 11px;
   font-weight: 600;
-  border-radius: 0px;
+  border-radius: 9999px;
   white-space: nowrap;
 }
 
@@ -318,7 +320,7 @@
   background: rgba(239, 68, 68, 0.08);
   border: 1px solid rgba(239, 68, 68, 0.2);
   color: #ef4444;
-  border-radius: 0px;
+  border-radius: 10px;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -348,7 +350,7 @@
 .modalContent {
   background: var(--surface-card);
   border: 1px solid var(--border-main);
-  border-radius: 0px;
+  border-radius: 24px;
   width: 100%;
   max-width: 600px;
   max-height: 90vh;
@@ -378,7 +380,7 @@
   font-size: 20px;
   cursor: pointer;
   padding: 4px;
-  border-radius: 0px;
+  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -406,7 +408,7 @@
   padding: 9px 12px;
   background: var(--surface-hover);
   border: 1px solid var(--border-main);
-  border-radius: 0px;
+  border-radius: 12px;
   color: var(--text-main);
   font-size: 13px;
   outline: none;
@@ -414,7 +416,7 @@
 }
 
 .formInput:focus {
-  border-color: var(--primary);
+  border-color: #10b981;
 }
 
 .modalFooter {
@@ -429,7 +431,7 @@
   background: var(--surface-hover);
   border: 1px solid var(--border-main);
   color: var(--text-main);
-  border-radius: 0px;
+  border-radius: 12px;
   font-weight: 600;
   font-size: 13px;
   cursor: pointer;

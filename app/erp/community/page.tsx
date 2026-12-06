@@ -16,8 +16,10 @@ export default async function CommunityPage() {
   }
 
   return (
-    <div className="h-[calc(100vh-64px)] w-full overflow-hidden bg-white dark:bg-slate-950">
-      <CommunityChat />
+    <div className="p-3 md:p-5 h-[calc(100vh-80px)] w-full overflow-hidden">
+      <div className="h-full w-full overflow-hidden rounded-[20px] border border-[var(--border-main)] bg-[var(--surface-main)] shadow-sm">
+        <CommunityChat />
+      </div>
     </div>
   );
 }

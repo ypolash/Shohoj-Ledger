@@ -155,7 +155,7 @@ model Project {
   projectEmployees ProjectEmployee[]
   payments        ProjectPayment[]
 
-  @@unique([companyId, projectCode])
+  @@index([companyId, projectCode])
   @@index([companyId])
 }
 
@@ -416,6 +416,57 @@ model Employee {
   teamProjects                 Project[]                     @relation("ProjectTeam")
   employeeFines                EmployeeFine[]
   projectAssignments           ProjectEmployee[]
+
+  @@index([companyId])
+}
+
+model Freelancer {
+  id             String   @id @default(uuid())
+  freelancerCode String   @unique
+  name           String
+  firstName      String
+  lastName       String   @default("")
+  email          String   @unique
+  phone          String?
+  address        String?
+  role           String   @default("Freelancer")
+  department     String   @default("Freelance")
+  rate           Decimal  @default(0)
+  skills         String[] @default([])
+  portfolioUrl   String?
+  notes          String?
+  status         String   @default("ACTIVE")
+  joinedAt       DateTime @default(now())
+  companyId      String?
+  company        Company? @relation(fields: [companyId], references: [id])
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([companyId])
+}
+
+model ModelTalent {
+  id           String   @id @default(uuid())
+  modelCode    String   @unique
+  name         String
+  firstName    String
+  lastName     String   @default("")
+  email        String   @unique
+  phone        String?
+  agency       String   @default("Independent Talent")
+  category     String   @default("Commercial Model")
+  rate         Decimal  @default(0)
+  height       String?
+  measurements String?
+  gender       String   @default("Female")
+  compCardUrl  String?
+  notes        String?
+  status       String   @default("ACTIVE")
+  joinedAt     DateTime @default(now())
+  companyId    String?
+  company      Company? @relation(fields: [companyId], references: [id])
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
   @@index([companyId])
 }
@@ -1479,6 +1530,8 @@ model Company {
   designations             Designation[]
   divisions                Division[]
   employees                Employee[]
+  freelancers              Freelancer[]
+  modelTalents             ModelTalent[]
   employeeGrades           EmployeeGrade[]
   lifecycles               EmployeeLifecycle[]
   employeeLoans            EmployeeLoan[]

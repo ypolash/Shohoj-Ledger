@@ -139,6 +139,37 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
       updateData.status = "Completed";
     }
 
+    if (body.projectCode !== undefined) {
+      const nextCode = typeof body.projectCode === "string" ? body.projectCode.trim() : "";
+      if (!nextCode) {
+        return NextResponse.json({ error: "Project Code cannot be empty." }, { status: 400 });
+      }
+      if (nextCode.toLowerCase() !== (existingProject.projectCode || "").toLowerCase()) {
+        const refDate = (body.startDate ? new Date(body.startDate) : existingProject.startDate) || existingProject.createdAt;
+        const monthStart = new Date(refDate.getFullYear(), refDate.getMonth(), 1);
+        const monthEnd = new Date(refDate.getFullYear(), refDate.getMonth() + 1, 1);
+        const dup = await prisma.project.findFirst({
+          where: {
+            id: { not: projectId },
+            companyId,
+            projectCode: { equals: nextCode, mode: "insensitive" },
+            OR: [
+              { startDate: { gte: monthStart, lt: monthEnd } },
+              { startDate: null, createdAt: { gte: monthStart, lt: monthEnd } },
+            ],
+          },
+        });
+        if (dup) {
+          const monthLabel = refDate.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+          return NextResponse.json(
+            { error: `A project with code "${nextCode}" already exists for ${monthLabel}.` },
+            { status: 400 }
+          );
+        }
+        trackChange("projectCode", nextCode, existingProject.projectCode, "PROJECT_UPDATED");
+      }
+    }
+
     if (body.startDate !== undefined) updateData.startDate = body.startDate ? new Date(body.startDate) : null;
     if (body.endDate !== undefined) updateData.endDate = body.endDate ? new Date(body.endDate) : null;
     if (body.expectedShootingDate !== undefined) updateData.expectedShootingDate = body.expectedShootingDate ? new Date(body.expectedShootingDate) : null;

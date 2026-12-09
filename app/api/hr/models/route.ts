@@ -2,7 +2,30 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requirePermission } from "@/lib/rbac/permissionGuard";
 import { getCompanyId } from "@/lib/company/companyFilter";
-import bcrypt from 'bcryptjs';
+
+function formatModelTalent(m: any) {
+  return {
+    id: m.id,
+    modelCode: m.modelCode,
+    name: m.name,
+    firstName: m.firstName,
+    lastName: m.lastName,
+    email: m.email,
+    phone: m.phone || '',
+    agency: m.agency || 'Independent Talent',
+    category: m.category || 'Commercial Model',
+    rate: Number(m.rate) || 0,
+    height: m.height || "5'8\"",
+    measurements: m.measurements || '',
+    gender: m.gender || 'Female',
+    compCardUrl: m.compCardUrl || '',
+    portfolioUrl: m.compCardUrl || '',
+    status: (m.status || 'ACTIVE').toUpperCase(),
+    notes: m.notes || '',
+    joinedAt: m.joinedAt ? m.joinedAt.toISOString() : m.createdAt.toISOString(),
+    createdAt: m.createdAt.toISOString(),
+  };
+}
 
 export async function GET() {
   const rbacGuard = await requirePermission("EMPLOYEE_VIEW");
@@ -12,52 +35,12 @@ export async function GET() {
     const companyId = await getCompanyId();
     if (!companyId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-    const employees = await prisma.employee.findMany({
-      where: {
-        companyId,
-        OR: [
-          { employeeId: { startsWith: 'MDL-' } },
-          { employmentType: { in: ['Model', 'Talent'] } },
-          { department: { in: ['Model Talent', 'Fashion', 'Modeling Agency', 'Talent', 'Independent / Freelance'] } },
-          { designation: { contains: 'Model', mode: 'insensitive' } }
-        ]
-      },
-      orderBy: { createdAt: 'desc' }
+    const models = await prisma.modelTalent.findMany({
+      where: { companyId },
+      orderBy: { createdAt: 'desc' },
     });
 
-    const validModels = employees.filter(emp => !(emp.employeeId || '').toUpperCase().startsWith('EMP-'));
-
-    const formatted = validModels.map(emp => {
-      let extraData: any = {};
-      try {
-        if (emp.location && emp.location.startsWith('{')) {
-          extraData = JSON.parse(emp.location);
-        }
-      } catch (e) {}
-
-      return {
-        id: emp.id,
-        employeeId: emp.employeeId,
-        name: `${emp.firstName} ${emp.lastName}`.trim(),
-        firstName: emp.firstName,
-        lastName: emp.lastName,
-        email: emp.email,
-        phone: emp.phone,
-        agency: extraData.agency || emp.department || 'Independent Talent',
-        category: extraData.category || 'Commercial Model',
-        rate: Number(emp.basicSalary) || 0,
-        height: extraData.height || "5'8\"",
-        measurements: extraData.measurements || '',
-        gender: extraData.gender || 'Female',
-        compCardUrl: extraData.compCardUrl || extraData.portfolioUrl || '',
-        status: emp.status || 'ACTIVE',
-        notes: extraData.notes || '',
-        joinedAt: emp.joinDate ? emp.joinDate.toISOString() : emp.createdAt.toISOString(),
-        createdAt: emp.createdAt.toISOString()
-      };
-    });
-
-    return NextResponse.json(formatted);
+    return NextResponse.json(models.map(formatModelTalent));
   } catch (error) {
     console.error('Failed to fetch models:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
@@ -90,60 +73,32 @@ export async function POST(request: Request) {
     const gender = data.gender || 'Female';
     const compCardUrl = (data.compCardUrl || data.portfolioUrl || '').trim();
     const notes = (data.notes || '').trim();
-    const status = data.status || 'ACTIVE';
+    const status = (data.status || 'ACTIVE').toUpperCase();
+    const modelCode = `MDL-${Date.now().toString().slice(-6)}`;
 
-    const employeeId = `MDL-${Date.now().toString().slice(-6)}`;
-    const hashedPassword = await bcrypt.hash(`MDL@${Date.now()}`, 10);
-
-    const extraMetadata = JSON.stringify({
-      agency,
-      category,
-      height,
-      measurements,
-      gender,
-      compCardUrl,
-      notes,
-      type: 'MODEL_TALENT'
-    });
-
-    const employee = await prisma.employee.create({
+    const created = await prisma.modelTalent.create({
       data: {
-        employeeId,
-        password: hashedPassword,
+        modelCode,
+        name: fullName,
         firstName,
         lastName,
         email,
         phone: data.phone || null,
-        designation: `${category} Model`,
-        department: agency || 'Model Talent',
-        joinDate: data.joinedAt ? new Date(data.joinedAt) : new Date(),
-        basicSalary: rate,
-        employmentType: 'Model',
-        employmentStatus: 'Active',
+        agency,
+        category,
+        rate,
+        height: height || null,
+        measurements: measurements || null,
+        gender,
+        compCardUrl: compCardUrl || null,
+        notes: notes || null,
         status,
-        location: extraMetadata,
+        joinedAt: data.joinedAt ? new Date(data.joinedAt) : new Date(),
         companyId,
-        systemSource: 'ERP'
-      }
+      },
     });
 
-    return NextResponse.json({
-      id: employee.id,
-      employeeId: employee.employeeId,
-      name: `${employee.firstName} ${employee.lastName}`.trim(),
-      email: employee.email,
-      phone: employee.phone,
-      agency,
-      category,
-      rate: Number(employee.basicSalary) || 0,
-      height,
-      measurements,
-      gender,
-      compCardUrl,
-      status: employee.status,
-      notes,
-      joinedAt: employee.joinDate.toISOString()
-    }, { status: 201 });
+    return NextResponse.json(formatModelTalent(created), { status: 201 });
   } catch (error: any) {
     console.error('Failed to create model:', error);
     if (error.code === 'P2002') {

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requirePermission } from "@/lib/rbac/permissionGuard";
-import { withCompany, getCompanyId } from "@/lib/company/companyFilter";
+import { withCompany } from "@/lib/company/companyFilter";
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -14,61 +14,55 @@ export async function PATCH(
   if (rbacGuard) return rbacGuard;
 
   try {
-    const params = await context.params;
-    const { id } = params;
+    const { id } = await context.params;
     const data = await request.json();
     const companyFilter = await withCompany(false);
 
-    const existing = await prisma.employee.findFirst({
-      where: { id, ...companyFilter }
+    const existing = await prisma.freelancer.findFirst({
+      where: { id, ...companyFilter },
     });
     if (!existing) return NextResponse.json({ error: 'Freelancer not found' }, { status: 404 });
 
     const nameParts = data.name ? data.name.trim().split(' ') : null;
     const firstName = nameParts ? nameParts[0] : (data.firstName !== undefined ? data.firstName : existing.firstName);
     const lastName = nameParts ? nameParts.slice(1).join(' ') : (data.lastName !== undefined ? data.lastName : existing.lastName);
+    const fullName = data.name !== undefined ? data.name.trim() : `${firstName} ${lastName}`.trim();
 
-    let extraData: any = {};
-    try {
-      if (existing.location && existing.location.startsWith('{')) {
-        extraData = JSON.parse(existing.location);
-      }
-    } catch (e) {}
+    const skills = data.skills !== undefined
+      ? (Array.isArray(data.skills) ? data.skills : String(data.skills).split(',').map((s: string) => s.trim()).filter(Boolean))
+      : existing.skills;
 
-    const updatedExtra = {
-      ...extraData,
-      ...(data.skills !== undefined ? { skills: Array.isArray(data.skills) ? data.skills : String(data.skills).split(',').map((s: string) => s.trim()) } : {}),
-      ...(data.portfolioUrl !== undefined ? { portfolioUrl: data.portfolioUrl } : {}),
-      ...(data.notes !== undefined ? { notes: data.notes } : {}),
-      ...(data.address !== undefined ? { address: data.address } : {})
-    };
-
-    const updated = await prisma.employee.update({
+    const updated = await prisma.freelancer.update({
       where: { id },
       data: {
+        name: fullName,
         firstName,
         lastName,
         email: data.email !== undefined ? data.email.trim().toLowerCase() : existing.email,
-        phone: data.phone !== undefined ? data.phone : existing.phone,
-        designation: data.role || data.designation || existing.designation,
-        basicSalary: data.rate !== undefined ? Number(data.rate) : existing.basicSalary,
-        status: data.status !== undefined ? data.status : existing.status,
-        location: JSON.stringify(updatedExtra)
-      }
+        phone: data.phone !== undefined ? (data.phone || null) : existing.phone,
+        address: data.address !== undefined ? (data.address || null) : existing.address,
+        role: data.role || data.designation || existing.role,
+        rate: data.rate !== undefined ? Number(data.rate) : existing.rate,
+        status: data.status !== undefined ? String(data.status).toUpperCase() : existing.status,
+        skills,
+        portfolioUrl: data.portfolioUrl !== undefined ? (data.portfolioUrl || null) : existing.portfolioUrl,
+        notes: data.notes !== undefined ? (data.notes || null) : existing.notes,
+      },
     });
 
     return NextResponse.json({
       id: updated.id,
-      name: `${updated.firstName} ${updated.lastName}`.trim(),
+      freelancerCode: updated.freelancerCode,
+      name: updated.name,
       email: updated.email,
-      phone: updated.phone,
-      address: updatedExtra.address || '',
-      role: updated.designation,
-      rate: Number(updated.basicSalary) || 0,
+      phone: updated.phone || '',
+      address: updated.address || '',
+      role: updated.role,
+      rate: Number(updated.rate) || 0,
       status: updated.status,
-      skills: updatedExtra.skills,
-      portfolioUrl: updatedExtra.portfolioUrl,
-      notes: updatedExtra.notes
+      skills: updated.skills,
+      portfolioUrl: updated.portfolioUrl || '',
+      notes: updated.notes || '',
     });
   } catch (error) {
     console.error('Failed to update freelancer:', error);
@@ -84,17 +78,16 @@ export async function DELETE(
   if (rbacGuard) return rbacGuard;
 
   try {
-    const params = await context.params;
-    const { id } = params;
+    const { id } = await context.params;
     const companyFilter = await withCompany(false);
 
-    const existing = await prisma.employee.findFirst({
-      where: { id, ...companyFilter }
+    const existing = await prisma.freelancer.findFirst({
+      where: { id, ...companyFilter },
     });
     if (!existing) return NextResponse.json({ error: 'Freelancer not found' }, { status: 404 });
 
-    await prisma.employee.delete({
-      where: { id }
+    await prisma.freelancer.delete({
+      where: { id },
     });
 
     return NextResponse.json({ success: true, message: 'Freelancer deleted successfully' });

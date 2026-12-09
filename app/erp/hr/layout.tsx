@@ -14,12 +14,15 @@ interface NavItem {
 const row1Nav: NavItem[] = [
   { name: 'Dashboard',    href: '/erp/hr',              icon: 'dashboard',    exact: true },
   { name: 'Employees',    href: '/erp/hr/employees',    icon: 'badge',        exact: false },
-  { name: 'Freelance',    href: '/erp/hr/freelance',    icon: 'laptop_chromebook', exact: false },
-  { name: 'Models',       href: '/erp/hr/models',       icon: 'face_3',       exact: false },
   { name: 'Members',      href: '/erp/hr/members',      icon: 'groups',       exact: false },
   { name: 'Departments',  href: '/erp/hr/departments',  icon: 'corporate_fare',exact: false },
   { name: 'Designations', href: '/erp/hr/designations', icon: 'work',         exact: false },
   { name: 'Recruitment',  href: '/erp/hr/recruitment',  icon: 'person_search',exact: false },
+];
+
+const externalNav: NavItem[] = [
+  { name: 'Freelancers',  href: '/erp/hr/freelance',    icon: 'laptop_chromebook', exact: false },
+  { name: 'Models',       href: '/erp/hr/models',       icon: 'face_3',       exact: false },
 ];
 
 const row2Nav: NavItem[] = [
@@ -100,7 +103,7 @@ export default function HRLayout({ children }: { children: React.ReactNode }) {
     );
   };
 
-  const activeRow1Nav = row1Nav.filter(item => {
+  const activeExternalNav = externalNav.filter(item => {
     if (isEducationPreset && item.name === 'Models') {
       return false;
     }
@@ -160,7 +163,7 @@ export default function HRLayout({ children }: { children: React.ReactNode }) {
             flexWrap: 'wrap',
             flex: 1,
           }}>
-            {activeRow1Nav.map(renderNavLink)}
+            {row1Nav.map(renderNavLink)}
           </nav>
         </div>
 
@@ -211,6 +214,55 @@ export default function HRLayout({ children }: { children: React.ReactNode }) {
             flex: 1,
           }}>
             {row2Nav.map(renderNavLink)}
+          </nav>
+        </div>
+
+        {/* Divider */}
+        <div style={{
+          height: '1px',
+          background: 'var(--border-main)',
+          opacity: 0.6,
+          margin: '0 2px',
+        }} />
+
+        {/* Row 3: External Talent & Contractors (Non-Employees) */}
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px',
+          flexWrap: 'wrap',
+        }}>
+          <div style={{ 
+            flexShrink: 0,
+            background: 'rgba(245, 158, 11, 0.12)', 
+            color: '#f59e0b', 
+            border: '1px solid rgba(245, 158, 11, 0.25)',
+            padding: '4px 10px', 
+            borderRadius: '6px',
+            display: 'inline-flex', 
+            alignItems: 'center', 
+            gap: '6px',
+            fontWeight: 700,
+            fontSize: '11px',
+            letterSpacing: '0.04em',
+            textTransform: 'uppercase',
+            width: '128px',
+            boxSizing: 'border-box',
+            justifyContent: 'center',
+            whiteSpace: 'nowrap',
+          }}>
+            <span className="material-symbols-outlined" style={{ fontSize: '15px' }}>stars</span>
+            <span>External</span>
+          </div>
+
+          <nav style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '4px',
+            flexWrap: 'wrap',
+            flex: 1,
+          }}>
+            {activeExternalNav.map(renderNavLink)}
           </nav>
         </div>
       </header>

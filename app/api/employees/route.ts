@@ -4,7 +4,7 @@ import { prisma } from '@/lib/prisma';
 import bcrypt from 'bcryptjs';
 
 import { requirePermission } from "@/lib/rbac/permissionGuard";
-import { isRegularStaff } from "@/lib/staff/staffFilter";
+import { isRegularStaff, STAFF_PRISMA_EXCLUDE } from "@/lib/staff/staffFilter";
 
 export async function GET(req: Request) {
   const rbacGuard = await requirePermission("EMPLOYEE_VIEW");
@@ -17,11 +17,7 @@ export async function GET(req: Request) {
     const companyId = await getCompanyId();
     if (!companyId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-    const { searchParams } = new URL(req.url);
-    // Explicit opt-in only. Do NOT allow ?all=true to accidentally bundle freelancers into regular staff!
-    const includeTemporary = searchParams.get('includeTemporary') === 'true';
-
-    const whereClause: any = { companyId };
+    const whereClause: any = { companyId, ...STAFF_PRISMA_EXCLUDE };
 
     let employees = await prisma.employee.findMany({
       where: whereClause,
@@ -80,8 +76,7 @@ export async function GET(req: Request) {
     }
 
     const regularStaff = employees.filter(e => isRegularStaff(e));
-    const result = includeTemporary || regularStaff.length === 0 ? employees : regularStaff;
-    return NextResponse.json(JSON.parse(JSON.stringify(result)));
+    return NextResponse.json(JSON.parse(JSON.stringify(regularStaff)));
   } catch (error) {
     console.error('Failed to fetch employees:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
@@ -94,6 +89,14 @@ export async function POST(request: Request) {
 
   try {
     const data = await request.json();
+
+    const empTypeLower = String(data.employmentType || '').toLowerCase().trim();
+    if (['freelance', 'freelancer', 'model', 'talent'].includes(empTypeLower)) {
+      return NextResponse.json(
+        { error: 'Models and Freelancers are not employees. Use /api/hr/models or /api/hr/freelancers instead.' },
+        { status: 400 }
+      );
+    }
     
     const isProjectBased = data.employmentType === 'Project-Based';
     if (!data.firstName || !data.lastName || !data.email || !data.designation || !data.password) {

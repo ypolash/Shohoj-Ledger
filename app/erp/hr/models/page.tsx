@@ -6,7 +6,7 @@ import styles from './models.module.css';
 
 interface ModelTalent {
   id: string;
-  employeeId?: string;
+  modelCode?: string;
   name: string;
   firstName?: string;
   lastName?: string;

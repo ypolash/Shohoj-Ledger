@@ -11,68 +11,59 @@ export async function PATCH(
   if (rbacGuard) return rbacGuard;
 
   try {
-    const params = await context.params;
-    const { id } = params;
+    const { id } = await context.params;
     const data = await request.json();
     const companyId = await getCompanyId();
     if (!companyId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-    const existing = await prisma.employee.findFirst({
-      where: { id, companyId }
+    const existing = await prisma.modelTalent.findFirst({
+      where: { id, companyId },
     });
     if (!existing) return NextResponse.json({ error: 'Model talent not found' }, { status: 404 });
 
     const nameParts = data.name ? data.name.trim().split(' ') : null;
     const firstName = nameParts ? nameParts[0] : (data.firstName !== undefined ? data.firstName : existing.firstName);
     const lastName = nameParts ? nameParts.slice(1).join(' ') : (data.lastName !== undefined ? data.lastName : existing.lastName);
+    const fullName = data.name !== undefined ? data.name.trim() : `${firstName} ${lastName}`.trim();
 
-    let extraData: any = {};
-    try {
-      if (existing.location && existing.location.startsWith('{')) {
-        extraData = JSON.parse(existing.location);
-      }
-    } catch (e) {}
-
-    const updatedExtra = {
-      ...extraData,
-      ...(data.agency !== undefined ? { agency: data.agency } : {}),
-      ...(data.category !== undefined ? { category: data.category } : {}),
-      ...(data.height !== undefined ? { height: data.height } : {}),
-      ...(data.measurements !== undefined ? { measurements: data.measurements } : {}),
-      ...(data.gender !== undefined ? { gender: data.gender } : {}),
-      ...(data.compCardUrl !== undefined ? { compCardUrl: data.compCardUrl } : {}),
-      ...(data.notes !== undefined ? { notes: data.notes } : {})
-    };
-
-    const updated = await prisma.employee.update({
+    const updated = await prisma.modelTalent.update({
       where: { id },
       data: {
+        name: fullName,
         firstName,
         lastName,
         email: data.email !== undefined ? data.email.trim().toLowerCase() : existing.email,
-        phone: data.phone !== undefined ? data.phone : existing.phone,
-        department: updatedExtra.agency || existing.department,
-        designation: updatedExtra.category ? `${updatedExtra.category} Model` : existing.designation,
-        basicSalary: data.rate !== undefined ? Number(data.rate) : existing.basicSalary,
-        status: data.status !== undefined ? data.status : existing.status,
-        location: JSON.stringify(updatedExtra)
-      }
+        phone: data.phone !== undefined ? (data.phone || null) : existing.phone,
+        agency: data.agency !== undefined ? data.agency : existing.agency,
+        category: data.category !== undefined ? data.category : existing.category,
+        rate: data.rate !== undefined ? Number(data.rate) : existing.rate,
+        height: data.height !== undefined ? (data.height || null) : existing.height,
+        measurements: data.measurements !== undefined ? (data.measurements || null) : existing.measurements,
+        gender: data.gender !== undefined ? data.gender : existing.gender,
+        compCardUrl: (data.compCardUrl !== undefined || data.portfolioUrl !== undefined)
+          ? ((data.compCardUrl ?? data.portfolioUrl) || null)
+          : existing.compCardUrl,
+        notes: data.notes !== undefined ? (data.notes || null) : existing.notes,
+        status: data.status !== undefined ? String(data.status).toUpperCase() : existing.status,
+      },
     });
 
     return NextResponse.json({
       id: updated.id,
-      name: `${updated.firstName} ${updated.lastName}`.trim(),
+      modelCode: updated.modelCode,
+      name: updated.name,
       email: updated.email,
-      phone: updated.phone,
-      agency: updatedExtra.agency,
-      category: updatedExtra.category,
-      rate: Number(updated.basicSalary) || 0,
-      height: updatedExtra.height,
-      measurements: updatedExtra.measurements,
-      gender: updatedExtra.gender,
-      compCardUrl: updatedExtra.compCardUrl,
+      phone: updated.phone || '',
+      agency: updated.agency,
+      category: updated.category,
+      rate: Number(updated.rate) || 0,
+      height: updated.height || '',
+      measurements: updated.measurements || '',
+      gender: updated.gender,
+      compCardUrl: updated.compCardUrl || '',
+      portfolioUrl: updated.compCardUrl || '',
       status: updated.status,
-      notes: updatedExtra.notes
+      notes: updated.notes || '',
     });
   } catch (error) {
     console.error('Failed to update model talent:', error);
@@ -88,18 +79,17 @@ export async function DELETE(
   if (rbacGuard) return rbacGuard;
 
   try {
-    const params = await context.params;
-    const { id } = params;
+    const { id } = await context.params;
     const companyId = await getCompanyId();
     if (!companyId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-    const existing = await prisma.employee.findFirst({
-      where: { id, companyId }
+    const existing = await prisma.modelTalent.findFirst({
+      where: { id, companyId },
     });
     if (!existing) return NextResponse.json({ error: 'Model talent not found' }, { status: 404 });
 
-    await prisma.employee.delete({
-      where: { id }
+    await prisma.modelTalent.delete({
+      where: { id },
     });
 
     return NextResponse.json({ success: true, message: 'Model talent deleted successfully' });

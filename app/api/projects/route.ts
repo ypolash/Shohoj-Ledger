@@ -168,19 +168,41 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Project Name and Project Code are required." }, { status: 400 });
     }
 
-    // Duplicate Check for Project Code
     const referer = req.headers.get("referer") || "";
     const systemSource = referer.includes("/erp") ? "ERP" : "LEGACY";
 
-    const existing = await prisma.project.findFirst({
+    const parseDate = (val: any): Date | null => {
+      if (!val) return null;
+      const d = new Date(val);
+      return isNaN(d.getTime()) ? null : d;
+    };
+
+    const parsedStartDate = parseDate(startDate);
+    const parsedEndDate = parseDate(endDate);
+
+    // Month-scoped duplicate check: allow reusing a project code (e.g. JUI1) in a different month/year,
+    // while preventing accidental duplicates within the same month.
+    const refDate = parsedStartDate || new Date();
+    const monthStart = new Date(refDate.getFullYear(), refDate.getMonth(), 1);
+    const monthEnd = new Date(refDate.getFullYear(), refDate.getMonth() + 1, 1);
+
+    const existingInSameMonth = await prisma.project.findFirst({
       where: {
         companyId,
-        projectCode: trimmedCode
-      }
+        projectCode: { equals: trimmedCode, mode: "insensitive" },
+        OR: [
+          { startDate: { gte: monthStart, lt: monthEnd } },
+          { startDate: null, createdAt: { gte: monthStart, lt: monthEnd } },
+        ],
+      },
     });
 
-    if (existing) {
-      return NextResponse.json({ error: `A project with code "${trimmedCode}" already exists.` }, { status: 400 });
+    if (existingInSameMonth) {
+      const monthLabel = refDate.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+      return NextResponse.json(
+        { error: `A project with code "${trimmedCode}" already exists for ${monthLabel}.` },
+        { status: 400 }
+      );
     }
 
     // Sanitize Foreign Keys & Optional Values to avoid database constraint violations
@@ -199,15 +221,6 @@ export async function POST(req: Request) {
       });
       if (lead) validLeadId = lead.id;
     }
-
-    const parseDate = (val: any): Date | null => {
-      if (!val) return null;
-      const d = new Date(val);
-      return isNaN(d.getTime()) ? null : d;
-    };
-
-    const parsedStartDate = parseDate(startDate);
-    const parsedEndDate = parseDate(endDate);
     const parsedShootingDate = parseDate(expectedShootingDate);
     const parsedEditingDate = parseDate(expectedEditingDate);
 

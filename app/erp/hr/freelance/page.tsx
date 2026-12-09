@@ -6,7 +6,7 @@ import styles from './freelance.module.css';
 
 interface Freelancer {
   id: string;
-  employeeId?: string;
+  freelancerCode?: string;
   name: string;
   firstName?: string;
   lastName?: string;

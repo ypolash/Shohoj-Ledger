@@ -63,7 +63,7 @@ export function Step3AdminSecurity({ formData, errors, updateForm, onBack, onNex
               placeholder="e.g. Sarah Chowdhury"
               style={{
                 ...inputStyle,
-                borderColor: errors.ownerName ? "#f43f5e" : "rgba(255,255,255,0.12)"
+                borderColor: errors.ownerName ? "#dc2626" : "#e2e8f0"
               }}
             />
           </div>
@@ -81,7 +81,7 @@ export function Step3AdminSecurity({ formData, errors, updateForm, onBack, onNex
               placeholder="sarah@apexindustrial.com"
               style={{
                 ...inputStyle,
-                borderColor: errors.ownerEmail ? "#f43f5e" : "rgba(255,255,255,0.12)"
+                borderColor: errors.ownerEmail ? "#dc2626" : "#e2e8f0"
               }}
             />
           </div>
@@ -93,7 +93,7 @@ export function Step3AdminSecurity({ formData, errors, updateForm, onBack, onNex
                   href="/login"
                   style={{
                     fontSize: "0.74rem",
-                    color: "#38bdf8",
+                    color: "#1d64e8",
                     fontWeight: 700,
                     textDecoration: "underline"
                   }}
@@ -117,7 +117,7 @@ export function Step3AdminSecurity({ formData, errors, updateForm, onBack, onNex
               style={{
                 ...inputStyle,
                 paddingRight: "40px",
-                borderColor: errors.ownerPassword ? "#f43f5e" : "rgba(255,255,255,0.12)"
+                borderColor: errors.ownerPassword ? "#dc2626" : "#e2e8f0"
               }}
             />
             <button
@@ -127,7 +127,7 @@ export function Step3AdminSecurity({ formData, errors, updateForm, onBack, onNex
               aria-label={showPassword ? "Hide password" : "Show password"}
               style={eyeBtnStyle}
             >
-              {showPassword ? <EyeOff size={16} color="#cbd5e1" /> : <Eye size={16} color="#cbd5e1" />}
+              {showPassword ? <EyeOff size={16} color="#64748b" /> : <Eye size={16} color="#64748b" />}
             </button>
           </div>
           {errors.ownerPassword && <span style={errorTextStyle}>{errors.ownerPassword}</span>}
@@ -146,12 +146,12 @@ export function Step3AdminSecurity({ formData, errors, updateForm, onBack, onNex
                 ...inputStyle,
                 paddingRight: "40px",
                 borderColor: passwordsMismatch
-                  ? "#f43f5e"
+                  ? "#dc2626"
                   : passwordsMatch
                   ? "#10b981"
                   : errors.confirmPassword
-                  ? "#f43f5e"
-                  : "rgba(255,255,255,0.12)"
+                  ? "#dc2626"
+                  : "#e2e8f0"
               }}
             />
             <button
@@ -161,7 +161,7 @@ export function Step3AdminSecurity({ formData, errors, updateForm, onBack, onNex
               aria-label={showConfirmPassword ? "Hide password" : "Show password"}
               style={eyeBtnStyle}
             >
-              {showConfirmPassword ? <EyeOff size={16} color="#cbd5e1" /> : <Eye size={16} color="#cbd5e1" />}
+              {showConfirmPassword ? <EyeOff size={16} color="#64748b" /> : <Eye size={16} color="#64748b" />}
             </button>
           </div>
           {passwordsMismatch ? (
@@ -179,10 +179,10 @@ export function Step3AdminSecurity({ formData, errors, updateForm, onBack, onNex
       {/* Real-time Password Strength & Rule Badges */}
       <div style={ruleBoxStyle}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
-          <span style={{ fontSize: "0.72rem", fontWeight: 700, color: "#cbd5e1", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+          <span style={{ fontSize: "0.72rem", fontWeight: 700, color: "#334155", textTransform: "uppercase", letterSpacing: "0.05em" }}>
             Cryptographic Security Strength
           </span>
-          <span style={{ fontSize: "0.72rem", fontWeight: 700, color: strengthScore === 4 ? "#34d399" : strengthScore >= 2 ? "#fbbf24" : "#94a3b8" }}>
+          <span style={{ fontSize: "0.72rem", fontWeight: 700, color: strengthScore === 4 ? "#059669" : strengthScore >= 2 ? "#d97706" : "#64748b" }}>
             {strengthScore === 4 ? "EXCELLENT" : strengthScore >= 2 ? "MODERATE" : "MINIMAL"}
           </span>
         </div>
@@ -199,8 +199,8 @@ export function Step3AdminSecurity({ formData, errors, updateForm, onBack, onNex
                   flex: 1,
                   height: "3px",
                   borderRadius: "2px",
-                  background: isFilled ? barColor : "rgba(255,255,255,0.1)",
-                  boxShadow: isFilled ? `0 0 6px ${barColor}` : "none",
+                  background: isFilled ? barColor : "#e2e8f0",
+                  boxShadow: "none",
                   transition: "all 0.3s ease"
                 }}
               />
@@ -215,19 +215,19 @@ export function Step3AdminSecurity({ formData, errors, updateForm, onBack, onNex
             { label: "Lowercase", valid: hasLower },
             { label: "Number (0-9)", valid: hasNumber }
           ].map((r, i) => (
-            <div key={i} style={{ display: "flex", alignItems: "center", gap: "5px", fontSize: "0.74rem", color: r.valid ? "#34d399" : "#64748b" }}>
+            <div key={i} style={{ display: "flex", alignItems: "center", gap: "5px", fontSize: "0.74rem", color: r.valid ? "#059669" : "#64748b" }}>
               <div style={{
                 width: "14px",
                 height: "14px",
                 borderRadius: "50%",
-                background: r.valid ? "rgba(16, 185, 129, 0.2)" : "rgba(255, 255, 255, 0.05)",
-                border: r.valid ? "1px solid #10b981" : "1px solid rgba(255, 255, 255, 0.15)",
+                background: r.valid ? "rgba(16, 185, 129, 0.14)" : "#ffffff",
+                border: r.valid ? "1px solid #10b981" : "1px solid #cbd5e1",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 flexShrink: 0
               }}>
-                {r.valid ? <Check size={9} color="#34d399" /> : <span style={{ fontSize: "7px", color: "#64748b" }}>•</span>}
+                {r.valid ? <Check size={9} color="#059669" /> : <span style={{ fontSize: "7px", color: "#94a3b8" }}>•</span>}
               </div>
               <span style={{ fontWeight: r.valid ? 600 : 400, whiteSpace: "nowrap" }}>{r.label}</span>
             </div>
@@ -244,7 +244,7 @@ export function Step3AdminSecurity({ formData, errors, updateForm, onBack, onNex
             gap: "10px",
             cursor: "pointer",
             fontSize: "0.8rem",
-            color: "#e2e8f0",
+            color: "#475569",
             lineHeight: 1.3
           }}
         >
@@ -252,10 +252,10 @@ export function Step3AdminSecurity({ formData, errors, updateForm, onBack, onNex
             type="checkbox"
             checked={formData.agreeToRules}
             onChange={(e) => updateForm("agreeToRules", e.target.checked)}
-            style={{ width: "16px", height: "16px", accentColor: "#f43f5e" }}
+            style={{ width: "16px", height: "16px", accentColor: "#2563eb" }}
           />
           <span>
-            I agree to the <strong style={{ color: "#ffffff" }}>Enterprise Tenant Isolation Policy</strong>, Data Sovereignty Standards, and Service Terms.
+            I agree to the <strong style={{ color: "#0f172a" }}>Enterprise Tenant Isolation Policy</strong>, Data Sovereignty Standards, and Service Terms.
           </span>
         </label>
         {errors.agreeToRules && <span style={errorTextStyle}>{errors.agreeToRules}</span>}
@@ -287,20 +287,18 @@ export function Step3AdminSecurity({ formData, errors, updateForm, onBack, onNex
 /* Styles */
 const cardContainerStyle: React.CSSProperties = {
   position: "relative",
-  background: "rgba(15, 23, 42, 0.88)",
-  backdropFilter: "blur(8px)",
-  WebkitBackdropFilter: "blur(8px)",
-  border: "1px solid rgba(255, 255, 255, 0.12)",
-  borderRadius: "18px",
-  padding: "18px 24px",
+  background: "#ffffff",
+  border: "1px solid rgba(21, 87, 208, 0.1)",
+  borderRadius: "20px",
+  padding: "20px 26px",
   width: "100%",
   maxWidth: "100%",
   margin: "0",
-  boxShadow: "0 16px 40px -10px rgba(0, 0, 0, 0.5), 0 0 20px rgba(244, 63, 94, 0.05)",
+  boxShadow: "0 20px 50px -15px rgba(15, 45, 100, 0.14)",
   display: "flex",
   flexDirection: "column",
   gap: "12px",
-  color: "#ffffff",
+  color: "#0f172a",
   overflow: "hidden",
   transform: "translateZ(0)"
 };
@@ -311,15 +309,15 @@ const topGlowLine: React.CSSProperties = {
   left: "10%",
   right: "10%",
   height: "2px",
-  background: "linear-gradient(90deg, transparent, #f43f5e, #fb7185, transparent)",
-  boxShadow: "0 0 15px #f43f5e"
+  background: "linear-gradient(90deg, transparent, #2575fc, #1557d0, transparent)",
+  opacity: 0.7
 };
 
 const labelStyle: React.CSSProperties = {
   display: "block",
   fontSize: "0.72rem",
   fontWeight: 700,
-  color: "#cbd5e1",
+  color: "#334155",
   marginBottom: "6px",
   textTransform: "uppercase",
   letterSpacing: "0.08em"
@@ -341,10 +339,10 @@ const inputIconStyle: React.CSSProperties = {
 const inputStyle: React.CSSProperties = {
   width: "100%",
   padding: "10px 14px 10px 36px",
-  borderRadius: "12px",
-  border: "1px solid rgba(255, 255, 255, 0.12)",
-  background: "rgba(0, 0, 0, 0.35)",
-  color: "#ffffff",
+  borderRadius: "10px",
+  border: "1px solid #e2e8f0",
+  background: "#f8fafc",
+  color: "#0f172a",
   fontSize: "0.88rem",
   boxSizing: "border-box",
   outline: "none",
@@ -370,16 +368,16 @@ const eyeBtnStyle: React.CSSProperties = {
 const errorTextStyle: React.CSSProperties = {
   display: "block",
   fontSize: "0.74rem",
-  color: "#f87171",
+  color: "#dc2626",
   marginTop: "4px",
   fontWeight: 600
 };
 
 const ruleBoxStyle: React.CSSProperties = {
-  padding: "10px 14px",
+  padding: "12px 14px",
   borderRadius: "12px",
-  background: "rgba(0, 0, 0, 0.35)",
-  border: "1px solid rgba(255, 255, 255, 0.08)"
+  background: "#f8fafc",
+  border: "1px solid #e2e8f0"
 };
 
 const footerStyle: React.CSSProperties = {
@@ -387,15 +385,15 @@ const footerStyle: React.CSSProperties = {
   justifyContent: "space-between",
   alignItems: "center",
   paddingTop: "10px",
-  borderTop: "1px solid rgba(255, 255, 255, 0.08)"
+  borderTop: "1px solid #f1f5f9"
 };
 
 const secondaryButtonStyle: React.CSSProperties = {
-  background: "rgba(255, 255, 255, 0.05)",
-  color: "#ffffff",
-  border: "1px solid rgba(255, 255, 255, 0.15)",
+  background: "#f8fafc",
+  color: "#334155",
+  border: "1px solid #e2e8f0",
   padding: "9px 18px",
-  borderRadius: "12px",
+  borderRadius: "10px",
   fontSize: "0.86rem",
   fontWeight: 600,
   cursor: "pointer",
@@ -406,17 +404,17 @@ const secondaryButtonStyle: React.CSSProperties = {
 };
 
 const primaryButtonStyle: React.CSSProperties = {
-  background: "linear-gradient(135deg, #f43f5e 0%, #e11d48 100%)",
+  background: "linear-gradient(135deg, #2575fc 0%, #1557d0 100%)",
   color: "#ffffff",
   border: "none",
   padding: "10px 22px",
-  borderRadius: "12px",
+  borderRadius: "10px",
   fontSize: "0.88rem",
-  fontWeight: 700,
+  fontWeight: 600,
   cursor: "pointer",
   display: "flex",
   alignItems: "center",
   gap: "6px",
-  boxShadow: "0 8px 20px -4px rgba(244, 63, 94, 0.45)",
+  boxShadow: "0 10px 22px -8px rgba(21, 87, 208, 0.5)",
   transition: "all 0.2s cubic-bezier(0.16, 1, 0.3, 1)"
 };

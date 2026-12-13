@@ -66,27 +66,27 @@ export function Step1CompanyProfile({ formData, errors, updateForm, onNext }: St
             {formData.logoUrl ? (
               <img src={formData.logoUrl} alt="Logo" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
             ) : (
-              <Upload size={16} color="#38bdf8" />
+              <Upload size={16} color="#1d64e8" />
             )}
           </div>
           <div style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
             <div>
-              <div style={{ fontSize: "0.84rem", fontWeight: 700, color: "#ffffff", display: "flex", alignItems: "center", gap: "6px" }}>
+              <div style={{ fontSize: "0.84rem", fontWeight: 700, color: "#0f172a", display: "flex", alignItems: "center", gap: "6px" }}>
                 {formData.logoUrl ? "Company Logo Selected" : "Upload Enterprise Logo"}
-                <Sparkles size={12} color="#38bdf8" />
+                <Sparkles size={12} color="#1d64e8" />
               </div>
-              <div style={{ fontSize: "0.72rem", color: "#94a3b8", marginTop: "1px" }}>
+              <div style={{ fontSize: "0.72rem", color: "#64748b", marginTop: "1px" }}>
                 PNG, JPG, WebP, or SVG up to 5MB · Rendered on invoices & official reports
               </div>
             </div>
             <span style={{
               fontSize: "0.74rem",
-              color: "#38bdf8",
+              color: "#1d64e8",
               fontWeight: 600,
-              background: "rgba(56, 189, 248, 0.1)",
+              background: "rgba(37, 117, 252, 0.08)",
               padding: "4px 10px",
               borderRadius: "8px",
-              border: "1px solid rgba(56, 189, 248, 0.25)"
+              border: "1px solid rgba(37, 117, 252, 0.22)"
             }}>
               {formData.logoUrl ? "Change" : "Browse File"}
             </span>
@@ -107,7 +107,7 @@ export function Step1CompanyProfile({ formData, errors, updateForm, onNext }: St
               placeholder="e.g. Apex Global Industrial Ltd"
               style={{
                 ...inputStyle,
-                borderColor: errors.companyName ? "#ef4444" : "rgba(255,255,255,0.12)"
+                borderColor: errors.companyName ? "#dc2626" : "#e2e8f0"
               }}
             />
           </div>
@@ -125,7 +125,7 @@ export function Step1CompanyProfile({ formData, errors, updateForm, onNext }: St
               placeholder="contact@company.com"
               style={{
                 ...inputStyle,
-                borderColor: errors.companyEmail ? "#ef4444" : "rgba(255,255,255,0.12)"
+                borderColor: errors.companyEmail ? "#dc2626" : "#e2e8f0"
               }}
             />
           </div>
@@ -155,13 +155,13 @@ export function Step1CompanyProfile({ formData, errors, updateForm, onNext }: St
                 type: "Product",
                 title: "Product Based",
                 desc: "Warehouses, Inventory, Stock & Sales Orders",
-                icon: <Package size={18} color={formData.businessType === "Product" ? "#00f2fe" : "#94a3b8"} />
+                icon: <Package size={18} color={formData.businessType === "Product" ? "#1d64e8" : "#64748b"} />
               },
               {
                 type: "Service",
                 title: "Service Based",
                 desc: "Client Portals, Time Tracking & Projects",
-                icon: <Briefcase size={18} color={formData.businessType === "Service" ? "#00f2fe" : "#94a3b8"} />
+                icon: <Briefcase size={18} color={formData.businessType === "Service" ? "#1d64e8" : "#64748b"} />
               }
             ].map((item) => {
               const isSelected = formData.businessType === item.type;
@@ -171,9 +171,9 @@ export function Step1CompanyProfile({ formData, errors, updateForm, onNext }: St
                   onClick={() => updateForm("businessType", item.type)}
                   style={{
                     ...modelCardStyle,
-                    borderColor: isSelected ? "#38bdf8" : "rgba(255,255,255,0.1)",
-                    background: isSelected ? "rgba(56, 189, 248, 0.12)" : "rgba(0, 0, 0, 0.35)",
-                    boxShadow: isSelected ? "0 6px 18px -4px rgba(0, 242, 254, 0.2)" : "none",
+                    borderColor: isSelected ? "#2563eb" : "#e2e8f0",
+                    background: isSelected ? "rgba(37, 117, 252, 0.06)" : "#f8fafc",
+                    boxShadow: isSelected ? "0 6px 18px -4px rgba(37, 117, 252, 0.18)" : "none",
                     transform: isSelected ? "translateY(-1px)" : "none"
                   }}
                 >
@@ -181,7 +181,7 @@ export function Step1CompanyProfile({ formData, errors, updateForm, onNext }: St
                     width: "32px",
                     height: "32px",
                     borderRadius: "10px",
-                    background: isSelected ? "rgba(0, 242, 254, 0.2)" : "rgba(255, 255, 255, 0.06)",
+                    background: isSelected ? "rgba(37, 117, 252, 0.14)" : "#e2e8f0",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -190,16 +190,16 @@ export function Step1CompanyProfile({ formData, errors, updateForm, onNext }: St
                     {item.icon}
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontWeight: 700, fontSize: "0.86rem", color: isSelected ? "#38bdf8" : "#ffffff" }}>
+                    <div style={{ fontWeight: 700, fontSize: "0.86rem", color: isSelected ? "#1557d0" : "#0f172a" }}>
                       {item.title}
                     </div>
-                    <div style={{ fontSize: "0.72rem", color: "#94a3b8", marginTop: "1px", lineHeight: 1.3 }}>
+                    <div style={{ fontSize: "0.72rem", color: "#64748b", marginTop: "1px", lineHeight: 1.3 }}>
                       {item.desc}
                     </div>
                   </div>
                   {isSelected && (
                     <div style={checkBadgeStyle}>
-                      <Check size={11} color="#06101e" />
+                      <Check size={11} color="#ffffff" />
                     </div>
                   )}
                 </div>
@@ -211,8 +211,8 @@ export function Step1CompanyProfile({ formData, errors, updateForm, onNext }: St
 
       {/* Navigation Footer */}
       <div style={footerStyle}>
-        <Link href="/login" style={{ color: "#94a3b8", fontSize: "0.84rem", textDecoration: "none" }}>
-          Already registered? <span style={{ color: "#38bdf8", fontWeight: 600 }}>Sign In</span>
+        <Link href="/login" style={{ color: "#64748b", fontSize: "0.84rem", textDecoration: "none" }}>
+          Already registered? <span style={{ color: "#1d64e8", fontWeight: 600 }}>Sign In</span>
         </Link>
         <button
           type="button"
@@ -230,20 +230,18 @@ export function Step1CompanyProfile({ formData, errors, updateForm, onNext }: St
 /* Styles */
 const cardContainerStyle: React.CSSProperties = {
   position: "relative",
-  background: "rgba(15, 23, 42, 0.88)",
-  backdropFilter: "blur(8px)",
-  WebkitBackdropFilter: "blur(8px)",
-  border: "1px solid rgba(255, 255, 255, 0.12)",
-  borderRadius: "18px",
-  padding: "18px 24px",
+  background: "#ffffff",
+  border: "1px solid rgba(21, 87, 208, 0.1)",
+  borderRadius: "20px",
+  padding: "20px 26px",
   width: "100%",
   maxWidth: "100%",
   margin: "0",
-  boxShadow: "0 16px 40px -10px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 242, 254, 0.05)",
+  boxShadow: "0 20px 50px -15px rgba(15, 45, 100, 0.14)",
   display: "flex",
   flexDirection: "column",
   gap: "14px",
-  color: "#ffffff",
+  color: "#0f172a",
   overflow: "hidden",
   transform: "translateZ(0)"
 };
@@ -254,15 +252,15 @@ const topGlowLine: React.CSSProperties = {
   left: "10%",
   right: "10%",
   height: "2px",
-  background: "linear-gradient(90deg, transparent, #00f2fe, #4facfe, transparent)",
-  boxShadow: "0 0 15px #00f2fe"
+  background: "linear-gradient(90deg, transparent, #2575fc, #1557d0, transparent)",
+  opacity: 0.7
 };
 
 const labelStyle: React.CSSProperties = {
   display: "block",
   fontSize: "0.72rem",
   fontWeight: 700,
-  color: "#cbd5e1",
+  color: "#334155",
   marginBottom: "6px",
   textTransform: "uppercase",
   letterSpacing: "0.08em"
@@ -274,8 +272,8 @@ const logoDropzoneStyle: React.CSSProperties = {
   gap: "12px",
   padding: "6px 14px",
   borderRadius: "12px",
-  background: "rgba(0, 0, 0, 0.35)",
-  border: "1.5px dashed rgba(56, 189, 248, 0.35)",
+  background: "#f8fafc",
+  border: "1.5px dashed rgba(37, 117, 252, 0.35)",
   cursor: "pointer",
   transition: "all 0.25s ease",
   height: "48px",
@@ -286,8 +284,8 @@ const logoThumbnailBox: React.CSSProperties = {
   width: "34px",
   height: "34px",
   borderRadius: "8px",
-  background: "rgba(56, 189, 248, 0.1)",
-  border: "1px solid rgba(56, 189, 248, 0.25)",
+  background: "rgba(37, 117, 252, 0.08)",
+  border: "1px solid rgba(37, 117, 252, 0.22)",
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
@@ -311,10 +309,10 @@ const inputIconStyle: React.CSSProperties = {
 const inputStyle: React.CSSProperties = {
   width: "100%",
   padding: "10px 14px 10px 38px",
-  borderRadius: "12px",
-  border: "1px solid rgba(255, 255, 255, 0.12)",
-  background: "rgba(0, 0, 0, 0.35)",
-  color: "#ffffff",
+  borderRadius: "10px",
+  border: "1px solid #e2e8f0",
+  background: "#f8fafc",
+  color: "#0f172a",
   fontSize: "0.88rem",
   boxSizing: "border-box",
   outline: "none",
@@ -324,7 +322,7 @@ const inputStyle: React.CSSProperties = {
 const errorTextStyle: React.CSSProperties = {
   display: "block",
   fontSize: "0.74rem",
-  color: "#f87171",
+  color: "#dc2626",
   marginTop: "4px",
   fontWeight: 600
 };
@@ -333,7 +331,7 @@ const modelCardStyle: React.CSSProperties = {
   padding: "10px 14px",
   borderRadius: "14px",
   cursor: "pointer",
-  border: "1.5px solid rgba(255, 255, 255, 0.1)",
+  border: "1.5px solid #e2e8f0",
   display: "flex",
   alignItems: "center",
   gap: "12px",
@@ -345,7 +343,7 @@ const checkBadgeStyle: React.CSSProperties = {
   width: "18px",
   height: "18px",
   borderRadius: "50%",
-  background: "#38bdf8",
+  background: "#2563eb",
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
@@ -357,21 +355,21 @@ const footerStyle: React.CSSProperties = {
   justifyContent: "space-between",
   alignItems: "center",
   paddingTop: "12px",
-  borderTop: "1px solid rgba(255, 255, 255, 0.08)"
+  borderTop: "1px solid #f1f5f9"
 };
 
 const primaryButtonStyle: React.CSSProperties = {
-  background: "linear-gradient(135deg, #00f2fe 0%, #4facfe 100%)",
-  color: "#06101e",
+  background: "linear-gradient(135deg, #2575fc 0%, #1557d0 100%)",
+  color: "#ffffff",
   border: "none",
   padding: "10px 22px",
-  borderRadius: "12px",
+  borderRadius: "10px",
   fontSize: "0.9rem",
-  fontWeight: 700,
+  fontWeight: 600,
   cursor: "pointer",
   display: "flex",
   alignItems: "center",
   gap: "8px",
-  boxShadow: "0 8px 20px -4px rgba(0, 242, 254, 0.45)",
+  boxShadow: "0 10px 22px -8px rgba(21, 87, 208, 0.5)",
   transition: "all 0.2s cubic-bezier(0.16, 1, 0.3, 1)"
 };

@@ -141,7 +141,7 @@ export function Step2IndustryModules({ formData, errors, updateForm, onBack, onN
       {/* 1. Industry Presets Grid */}
       <div>
         <label style={labelStyle}>
-          1. Industry Template Preset <span style={{ color: "#6ee7b7", textTransform: "none", fontWeight: 400 }}>· Provisions Chart of Accounts & Roles</span>
+          1. Industry Template Preset <span style={{ color: "#1d64e8", textTransform: "none", fontWeight: 500 }}>· Provisions Chart of Accounts &amp; Roles</span>
         </label>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: "8px" }}>
           {activeTemplates.map((tmpl, index) => {
@@ -159,9 +159,9 @@ export function Step2IndustryModules({ formData, errors, updateForm, onBack, onN
                 style={{
                   ...templateCardStyle,
                   gridColumn: isSpan3 ? "span 3" : "span 2",
-                  borderColor: isSelected ? "#10b981" : "rgba(255, 255, 255, 0.08)",
-                  background: isSelected ? "rgba(16, 185, 129, 0.14)" : "rgba(0, 0, 0, 0.3)",
-                  boxShadow: isSelected ? "0 4px 14px -2px rgba(16, 185, 129, 0.3)" : "none",
+                  borderColor: isSelected ? "#2563eb" : "#e2e8f0",
+                  background: isSelected ? "rgba(37, 117, 252, 0.08)" : "#f8fafc",
+                  boxShadow: isSelected ? "0 4px 14px -2px rgba(37, 117, 252, 0.2)" : "none",
                   transform: isSelected ? "translateY(-1px)" : "none"
                 }}
               >
@@ -169,8 +169,8 @@ export function Step2IndustryModules({ formData, errors, updateForm, onBack, onN
                   width: "28px",
                   height: "28px",
                   borderRadius: "7px",
-                  background: isSelected ? "rgba(16, 185, 129, 0.25)" : "rgba(255, 255, 255, 0.06)",
-                  color: isSelected ? "#34d399" : "#94a3b8",
+                  background: isSelected ? "rgba(37, 117, 252, 0.16)" : "#e2e8f0",
+                  color: isSelected ? "#1557d0" : "#64748b",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -179,16 +179,16 @@ export function Step2IndustryModules({ formData, errors, updateForm, onBack, onN
                   {tmpl.icon}
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontWeight: 700, fontSize: "0.8rem", color: isSelected ? "#6ee7b7" : "#ffffff", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                  <div style={{ fontWeight: 700, fontSize: "0.8rem", color: isSelected ? "#1557d0" : "#0f172a", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                     {tmpl.name}
                   </div>
-                  <div style={{ fontSize: "0.68rem", color: "#94a3b8", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                  <div style={{ fontSize: "0.68rem", color: "#64748b", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                     {tmpl.desc}
                   </div>
                 </div>
                 {isSelected && (
                   <div style={checkBadgeStyle}>
-                    <Check size={10} color="#06101e" />
+                    <Check size={10} color="#ffffff" />
                   </div>
                 )}
               </div>
@@ -219,17 +219,17 @@ export function Step2IndustryModules({ formData, errors, updateForm, onBack, onN
                   padding: "10px 14px",
                   borderRadius: "12px",
                   cursor: "pointer",
-                  background: isChecked ? "rgba(16, 185, 129, 0.12)" : "rgba(0, 0, 0, 0.3)",
-                  border: isChecked ? "1.5px solid #10b981" : "1px solid rgba(255, 255, 255, 0.08)",
+                  background: isChecked ? "rgba(37, 117, 252, 0.08)" : "#f8fafc",
+                  border: isChecked ? "1.5px solid #2563eb" : "1px solid #e2e8f0",
                   fontSize: "0.82rem",
                   fontWeight: 600,
-                  color: "#ffffff",
+                  color: isChecked ? "#1557d0" : "#0f172a",
                   userSelect: "none",
                   transition: "all 0.15s ease"
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                  <div style={{ color: isChecked ? "#34d399" : "#94a3b8" }}>
+                  <div style={{ color: isChecked ? "#1d64e8" : "#64748b" }}>
                     {mod.icon}
                   </div>
                   <span>{mod.label}</span>
@@ -238,14 +238,14 @@ export function Step2IndustryModules({ formData, errors, updateForm, onBack, onN
                   width: "16px",
                   height: "16px",
                   borderRadius: "5px",
-                  border: isChecked ? "none" : "1.5px solid rgba(255,255,255,0.3)",
-                  background: isChecked ? "#10b981" : "transparent",
+                  border: isChecked ? "none" : "1.5px solid #cbd5e1",
+                  background: isChecked ? "#2563eb" : "#ffffff",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   transition: "all 0.15s"
                 }}>
-                  {isChecked && <Check size={11} color="#06101e" />}
+                  {isChecked && <Check size={11} color="#ffffff" />}
                 </div>
               </div>
             );
@@ -279,20 +279,18 @@ export function Step2IndustryModules({ formData, errors, updateForm, onBack, onN
 /* Styles */
 const cardContainerStyle: React.CSSProperties = {
   position: "relative",
-  background: "rgba(15, 23, 42, 0.88)",
-  backdropFilter: "blur(8px)",
-  WebkitBackdropFilter: "blur(8px)",
-  border: "1px solid rgba(255, 255, 255, 0.12)",
-  borderRadius: "18px",
-  padding: "16px 22px",
+  background: "#ffffff",
+  border: "1px solid rgba(21, 87, 208, 0.1)",
+  borderRadius: "20px",
+  padding: "18px 24px",
   width: "100%",
   maxWidth: "100%",
   margin: "0",
-  boxShadow: "0 16px 40px -10px rgba(0, 0, 0, 0.5), 0 0 20px rgba(16, 185, 129, 0.05)",
+  boxShadow: "0 20px 50px -15px rgba(15, 45, 100, 0.14)",
   display: "flex",
   flexDirection: "column",
   gap: "12px",
-  color: "#ffffff",
+  color: "#0f172a",
   overflow: "hidden",
   transform: "translateZ(0)"
 };
@@ -303,15 +301,15 @@ const topGlowLine: React.CSSProperties = {
   left: "10%",
   right: "10%",
   height: "2px",
-  background: "linear-gradient(90deg, transparent, #10b981, #6ee7b7, transparent)",
-  boxShadow: "0 0 15px #10b981"
+  background: "linear-gradient(90deg, transparent, #2575fc, #1557d0, transparent)",
+  opacity: 0.7
 };
 
 const labelStyle: React.CSSProperties = {
   display: "block",
   fontSize: "0.72rem",
   fontWeight: 700,
-  color: "#cbd5e1",
+  color: "#334155",
   marginBottom: "6px",
   textTransform: "uppercase",
   letterSpacing: "0.08em"
@@ -321,7 +319,7 @@ const templateCardStyle: React.CSSProperties = {
   padding: "6px 10px",
   borderRadius: "10px",
   cursor: "pointer",
-  border: "1.5px solid rgba(255, 255, 255, 0.1)",
+  border: "1.5px solid #e2e8f0",
   display: "flex",
   alignItems: "center",
   gap: "8px",
@@ -333,7 +331,7 @@ const checkBadgeStyle: React.CSSProperties = {
   width: "16px",
   height: "16px",
   borderRadius: "50%",
-  background: "#10b981",
+  background: "#2563eb",
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
@@ -345,15 +343,15 @@ const footerStyle: React.CSSProperties = {
   justifyContent: "space-between",
   alignItems: "center",
   paddingTop: "10px",
-  borderTop: "1px solid rgba(255, 255, 255, 0.08)"
+  borderTop: "1px solid #f1f5f9"
 };
 
 const secondaryButtonStyle: React.CSSProperties = {
-  background: "rgba(255, 255, 255, 0.05)",
-  color: "#ffffff",
-  border: "1px solid rgba(255, 255, 255, 0.15)",
+  background: "#f8fafc",
+  color: "#334155",
+  border: "1px solid #e2e8f0",
   padding: "9px 18px",
-  borderRadius: "12px",
+  borderRadius: "10px",
   fontSize: "0.86rem",
   fontWeight: 600,
   cursor: "pointer",
@@ -364,17 +362,17 @@ const secondaryButtonStyle: React.CSSProperties = {
 };
 
 const primaryButtonStyle: React.CSSProperties = {
-  background: "linear-gradient(135deg, #10b981 0%, #059669 100%)",
+  background: "linear-gradient(135deg, #2575fc 0%, #1557d0 100%)",
   color: "#ffffff",
   border: "none",
   padding: "10px 22px",
-  borderRadius: "12px",
+  borderRadius: "10px",
   fontSize: "0.88rem",
-  fontWeight: 700,
+  fontWeight: 600,
   cursor: "pointer",
   display: "flex",
   alignItems: "center",
   gap: "6px",
-  boxShadow: "0 8px 20px -4px rgba(16, 185, 129, 0.45)",
+  boxShadow: "0 10px 22px -8px rgba(21, 87, 208, 0.5)",
   transition: "all 0.2s cubic-bezier(0.16, 1, 0.3, 1)"
 };

@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import styles from "./page.module.css";
+import { WaveCurtain, type WaveDirection } from "../login/WaveCurtain";
 import { Canvas3DBackground } from "./components/Canvas3DBackground";
 import { Step1CompanyProfile } from "./components/Step1CompanyProfile";
 import { Step2IndustryModules } from "./components/Step2IndustryModules";
@@ -59,6 +60,8 @@ export default function SignupPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [waveDirection, setWaveDirection] = useState<WaveDirection | null>(null);
+  const pendingStepRef = useRef<number | null>(null);
 
   // Unified Form State
   const [formData, setFormData] = useState({
@@ -76,6 +79,19 @@ export default function SignupPage() {
     confirmPassword: "",
     agreeToRules: false
   });
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const companyName = params.get("companyName");
+    const companyEmail = params.get("companyEmail");
+    if (companyName || companyEmail) {
+      setFormData((prev) => ({
+        ...prev,
+        companyName: companyName ?? prev.companyName,
+        companyEmail: companyEmail ?? prev.companyEmail,
+      }));
+    }
+  }, []);
 
   const updateForm = (field: string, value: any) => {
     setFormData((prev) => {
@@ -174,16 +190,32 @@ export default function SignupPage() {
     }
 
     setApiError(null);
-    setDirection("forward");
-    setCurrentStep((prev) => Math.min(4, prev + 1));
+    triggerStepSweep(Math.min(4, currentStep + 1), "forward");
   };
 
   const handleBack = () => {
     setApiError(null);
     setFieldErrors({});
-    setDirection("backward");
-    setCurrentStep((prev) => Math.max(1, prev - 1));
+    triggerStepSweep(Math.max(1, currentStep - 1), "backward");
   };
+
+  const triggerStepSweep = (targetStep: number, dir: "forward" | "backward") => {
+    if (waveDirection !== null || targetStep === currentStep) return;
+    pendingStepRef.current = targetStep;
+    setDirection(dir);
+    setWaveDirection(dir === "forward" ? "toSignup" : "toSignin");
+  };
+
+  const handleWaveMidpoint = useCallback(() => {
+    if (pendingStepRef.current !== null) {
+      setCurrentStep(pendingStepRef.current);
+      pendingStepRef.current = null;
+    }
+  }, []);
+
+  const handleWaveComplete = useCallback(() => {
+    setWaveDirection(null);
+  }, []);
 
   const handleSubmit = async () => {
     setIsLoading(true);
@@ -283,11 +315,9 @@ export default function SignupPage() {
                   key={item.step}
                   onClick={() => {
                     if (item.step < currentStep) {
-                      setDirection("backward");
-                      setCurrentStep(item.step);
+                      triggerStepSweep(item.step, "backward");
                     } else if (item.step === currentStep + 1 && validateStep(currentStep)) {
-                      setDirection("forward");
-                      setCurrentStep(item.step);
+                      triggerStepSweep(item.step, "forward");
                     }
                   }}
                   className={`${styles.stepNode} ${isActive ? styles.stepNodeActive : ""} ${isCompleted ? styles.stepNodeCompleted : ""}`}
@@ -320,62 +350,78 @@ export default function SignupPage() {
           <p className={styles.stageSubtitle}>{activeMeta.subtitle}</p>
         </div>
 
-        {/* MIDDLE: Active Information Form Card with Impressive Animation */}
+        {/* MIDDLE: Active Information Form Card with Liquid Wave Sweep */}
         <div
-          key={`step-card-${currentStep}`}
-          className={`${styles.cardStage3D} ${direction === "forward" ? styles.slideForward : styles.slideBackward}`}
+          style={{
+            position: "relative",
+            width: "100%",
+            borderRadius: "20px",
+            overflow: "hidden",
+          }}
         >
-          {currentStep === 1 && (
-            <Step1CompanyProfile
-              formData={formData}
-              errors={fieldErrors}
-              updateForm={updateForm}
-              onNext={handleNext}
-            />
-          )}
+          <WaveCurtain
+            direction={waveDirection}
+            variant="full"
+            durationMs={780}
+            onMidpoint={handleWaveMidpoint}
+            onComplete={handleWaveComplete}
+          />
+          <div
+            key={`step-card-${currentStep}`}
+            className={`${styles.cardStage3D} ${direction === "forward" ? styles.slideForward : styles.slideBackward}`}
+          >
+            {currentStep === 1 && (
+              <Step1CompanyProfile
+                formData={formData}
+                errors={fieldErrors}
+                updateForm={updateForm}
+                onNext={handleNext}
+              />
+            )}
 
-          {currentStep === 2 && (
-            <Step2IndustryModules
-              formData={formData}
-              errors={fieldErrors}
-              updateForm={updateForm}
-              onBack={handleBack}
-              onNext={handleNext}
-            />
-          )}
+            {currentStep === 2 && (
+              <Step2IndustryModules
+                formData={formData}
+                errors={fieldErrors}
+                updateForm={updateForm}
+                onBack={handleBack}
+                onNext={handleNext}
+              />
+            )}
 
-          {currentStep === 3 && (
-            <Step3AdminSecurity
-              formData={formData}
-              errors={fieldErrors}
-              updateForm={updateForm}
-              onBack={handleBack}
-              onNext={handleNext}
-            />
-          )}
+            {currentStep === 3 && (
+              <Step3AdminSecurity
+                formData={formData}
+                errors={fieldErrors}
+                updateForm={updateForm}
+                onBack={handleBack}
+                onNext={handleNext}
+              />
+            )}
 
-          {currentStep === 4 && (
-            <Step4ReviewLaunch
-              formData={formData}
-              isLoading={isLoading}
-              onBack={handleBack}
-              onSubmit={handleSubmit}
-            />
-          )}
+            {currentStep === 4 && (
+              <Step4ReviewLaunch
+                formData={formData}
+                isLoading={isLoading}
+                onBack={handleBack}
+                onSubmit={handleSubmit}
+              />
+            )}
+          </div>
         </div>
 
         {/* Security & Reliability Badges at Bottom */}
         <div className={styles.onboardingFooterBadges}>
           <div className={styles.badgeItem}>
-            <Shield size={14} color="#38bdf8" />
+            <Shield size={14} color="#1d64e8" />
             <span>AES-256 Multi-Tenant Cloud Encryption</span>
           </div>
           <div className={styles.badgeItem}>
-            <Database size={14} color="#38bdf8" />
+            <Database size={14} color="#1d64e8" />
             <span>PostgreSQL Automated Tenant Schema Isolation</span>
           </div>
           <div className={styles.badgeItem}>
-            <Lock size={14} color="#38bdf8" />
+            <Lock size={14} color="#1d64e8" />
             <span>Cryptographic OTP Email Verification Active</span>
           </div>
         </div>

@@ -43,10 +43,10 @@ export function Canvas3DBackground({ currentStep }: Canvas3DBackgroundProps) {
 
     // Step color schemes
     const stepColors = [
-      { r: 0, g: 242, b: 254 },   // Step 1: Cyan / Electric Blue
-      { r: 16, g: 185, b: 129 },  // Step 2: Emerald Green
-      { r: 244, g: 63, b: 94 },   // Step 3: Rose / Coral Pink
-      { r: 99, g: 102, b: 241 },  // Step 4: Indigo / Violet
+      { r: 37, g: 117, b: 252 },  // Step 1: Bright Royal Blue
+      { r: 21, g: 87, b: 208 },   // Step 2: Cobalt Blue
+      { r: 59, g: 130, b: 246 },  // Step 3: Azure Blue
+      { r: 15, g: 66, b: 168 },   // Step 4: Deep Royal Blue
     ];
 
     // 3D Particles - lightweight pool
@@ -97,17 +97,17 @@ export function Canvas3DBackground({ currentStep }: Canvas3DBackgroundProps) {
 
       const currentColor = stepColors[Math.min(currentStep - 1, stepColors.length - 1)];
 
-      // Clear with dark subtle fade
-      ctx.fillStyle = "#070b14";
+      // Clear with soft airy light-blue background matching /login
+      ctx.fillStyle = "#eef4fc";
       ctx.fillRect(0, 0, width, height);
 
       // Radial glowing background gradient based on active step
       const gradX = width * 0.5 + (mouseX - width * 0.5) * 0.1;
       const gradY = height * 0.4 + (mouseY - height * 0.5) * 0.1;
       const bgGrad = ctx.createRadialGradient(gradX, gradY, 20, gradX, gradY, width * 0.75);
-      bgGrad.addColorStop(0, `rgba(${currentColor.r}, ${currentColor.g}, ${currentColor.b}, 0.14)`);
-      bgGrad.addColorStop(0.4, `rgba(${currentColor.r}, ${currentColor.g}, ${currentColor.b}, 0.04)`);
-      bgGrad.addColorStop(1, "rgba(7, 11, 20, 0)");
+      bgGrad.addColorStop(0, `rgba(${currentColor.r}, ${currentColor.g}, ${currentColor.b}, 0.1)`);
+      bgGrad.addColorStop(0.45, `rgba(${currentColor.r}, ${currentColor.g}, ${currentColor.b}, 0.04)`);
+      bgGrad.addColorStop(1, "rgba(238, 244, 252, 0)");
 
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, width, height);

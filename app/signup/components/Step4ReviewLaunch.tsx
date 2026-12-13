@@ -79,16 +79,16 @@ export function Step4ReviewLaunch({ formData, isLoading, onBack, onSubmit }: Ste
             {formData.logoUrl ? (
               <img src={formData.logoUrl} alt="Logo" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
             ) : (
-              <Building2 size={18} color="#60a5fa" />
+              <Building2 size={18} color="#1d64e8" />
             )}
           </div>
           <div>
-            <div style={{ fontSize: "1.05rem", fontWeight: 800, color: "#ffffff", display: "flex", alignItems: "center", gap: "6px" }}>
+            <div style={{ fontSize: "1.05rem", fontWeight: 800, color: "#0f172a", display: "flex", alignItems: "center", gap: "6px" }}>
               {formData.companyName || "Your Enterprise"}
-              <Sparkles size={14} color="#38bdf8" />
+              <Sparkles size={14} color="#1d64e8" />
             </div>
-            <div style={{ fontSize: "0.78rem", color: "#94a3b8", marginTop: "1px" }}>
-              <span style={{ color: "#38bdf8", fontWeight: 600 }}>{formData.businessType} Based</span> · {formData.companyEmail}
+            <div style={{ fontSize: "0.78rem", color: "#64748b", marginTop: "1px" }}>
+              <span style={{ color: "#1d64e8", fontWeight: 600 }}>{formData.businessType} Based</span> · {formData.companyEmail}
             </div>
           </div>
         </div>
@@ -97,7 +97,7 @@ export function Step4ReviewLaunch({ formData, isLoading, onBack, onSubmit }: Ste
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
           <div style={summaryTileStyle}>
             <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "#94a3b8", marginBottom: "2px" }}>
-              <Terminal size={12} color="#60a5fa" />
+              <Terminal size={12} color="#1d64e8" />
               <span style={summaryLabelStyle}>Industry Architecture</span>
             </div>
             <div style={summaryValueStyle}>
@@ -107,11 +107,11 @@ export function Step4ReviewLaunch({ formData, isLoading, onBack, onSubmit }: Ste
 
           <div style={summaryTileStyle}>
             <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "#94a3b8", marginBottom: "2px" }}>
-              <User size={12} color="#60a5fa" />
+              <User size={12} color="#1d64e8" />
               <span style={summaryLabelStyle}>Root Workspace Owner</span>
             </div>
             <div style={summaryValueStyle}>
-              {formData.ownerName} <span style={{ color: "#94a3b8", fontWeight: 400, fontSize: "0.76rem" }}>({formData.ownerEmail})</span>
+              {formData.ownerName} <span style={{ color: "#64748b", fontWeight: 400, fontSize: "0.76rem" }}>({formData.ownerEmail})</span>
             </div>
           </div>
         </div>
@@ -119,13 +119,13 @@ export function Step4ReviewLaunch({ formData, isLoading, onBack, onSubmit }: Ste
         {/* Active Modules */}
         <div>
           <div style={{ display: "flex", alignItems: "center", gap: "5px", marginBottom: "6px" }}>
-            <Layers size={13} color="#60a5fa" />
+            <Layers size={13} color="#1d64e8" />
             <span style={summaryLabelStyle}>Active ERP Modules ({formData.selectedModules.length})</span>
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
             {formData.selectedModules.map((mId) => (
               <span key={mId} style={moduleChipStyle}>
-                <Check size={10} color="#38bdf8" />
+                <Check size={10} color="#1d64e8" />
                 {MODULE_LABELS[mId] || mId}
               </span>
             ))}
@@ -135,12 +135,12 @@ export function Step4ReviewLaunch({ formData, isLoading, onBack, onSubmit }: Ste
         {/* Infrastructure Guarantee Banner */}
         <div style={infraBannerStyle}>
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <Database size={16} color="#38bdf8" style={{ flexShrink: 0 }} />
+            <Database size={16} color="#1d64e8" style={{ flexShrink: 0 }} />
             <div>
-              <div style={{ fontSize: "0.78rem", fontWeight: 700, color: "#ffffff" }}>
+              <div style={{ fontSize: "0.78rem", fontWeight: 700, color: "#0f172a" }}>
                 Multi-Tenant Sharding & Role-Based Access Control Ready
               </div>
-              <div style={{ fontSize: "0.72rem", color: "#94a3b8", marginTop: "1px" }}>
+              <div style={{ fontSize: "0.72rem", color: "#64748b", marginTop: "1px" }}>
                 Instant schema migration, AES-256 encrypted storage, and verification dispatch.
               </div>
             </div>
@@ -176,20 +176,18 @@ export function Step4ReviewLaunch({ formData, isLoading, onBack, onSubmit }: Ste
 /* Styles */
 const cardContainerStyle: React.CSSProperties = {
   position: "relative",
-  background: "rgba(15, 23, 42, 0.88)",
-  backdropFilter: "blur(8px)",
-  WebkitBackdropFilter: "blur(8px)",
-  border: "1px solid rgba(255, 255, 255, 0.12)",
-  borderRadius: "18px",
-  padding: "16px 22px",
+  background: "#ffffff",
+  border: "1px solid rgba(21, 87, 208, 0.1)",
+  borderRadius: "20px",
+  padding: "18px 24px",
   width: "100%",
   maxWidth: "100%",
   margin: "0",
-  boxShadow: "0 16px 40px -10px rgba(0, 0, 0, 0.5), 0 0 20px rgba(99, 102, 241, 0.05)",
+  boxShadow: "0 20px 50px -15px rgba(15, 45, 100, 0.14)",
   display: "flex",
   flexDirection: "column",
-  gap: "10px",
-  color: "#ffffff",
+  gap: "12px",
+  color: "#0f172a",
   overflow: "hidden",
   transform: "translateZ(0)"
 };
@@ -200,34 +198,34 @@ const topGlowLine: React.CSSProperties = {
   left: "10%",
   right: "10%",
   height: "2px",
-  background: "linear-gradient(90deg, transparent, #6366f1, #38bdf8, transparent)",
-  boxShadow: "0 0 15px #6366f1"
+  background: "linear-gradient(90deg, transparent, #2575fc, #1557d0, transparent)",
+  opacity: 0.7
 };
 
 const reviewCardBox: React.CSSProperties = {
-  background: "rgba(0, 0, 0, 0.3)",
+  background: "#f8fafc",
   borderRadius: "14px",
-  padding: "12px 16px",
-  border: "1px solid rgba(255, 255, 255, 0.08)",
+  padding: "14px 16px",
+  border: "1px solid #e2e8f0",
   display: "flex",
   flexDirection: "column",
-  gap: "10px"
+  gap: "12px"
 };
 
 const brandBannerStyle: React.CSSProperties = {
   display: "flex",
   alignItems: "center",
   gap: "12px",
-  borderBottom: "1px solid rgba(255, 255, 255, 0.06)",
+  borderBottom: "1px solid #e2e8f0",
   paddingBottom: "10px"
 };
 
 const logoWrapper: React.CSSProperties = {
-  width: "36px",
-  height: "36px",
+  width: "38px",
+  height: "38px",
   borderRadius: "10px",
-  background: "rgba(99, 102, 241, 0.15)",
-  border: "1px solid rgba(99, 102, 241, 0.3)",
+  background: "rgba(37, 117, 252, 0.1)",
+  border: "1px solid rgba(37, 117, 252, 0.25)",
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
@@ -236,10 +234,10 @@ const logoWrapper: React.CSSProperties = {
 };
 
 const summaryTileStyle: React.CSSProperties = {
-  background: "rgba(255, 255, 255, 0.03)",
-  padding: "8px 12px",
+  background: "#ffffff",
+  padding: "9px 12px",
   borderRadius: "10px",
-  border: "1px solid rgba(255, 255, 255, 0.06)"
+  border: "1px solid #e2e8f0"
 };
 
 const summaryLabelStyle: React.CSSProperties = {
@@ -247,33 +245,33 @@ const summaryLabelStyle: React.CSSProperties = {
   fontWeight: 700,
   textTransform: "uppercase",
   letterSpacing: "0.08em",
-  color: "#94a3b8"
+  color: "#64748b"
 };
 
 const summaryValueStyle: React.CSSProperties = {
   fontSize: "0.84rem",
   fontWeight: 700,
-  color: "#ffffff"
+  color: "#0f172a"
 };
 
 const moduleChipStyle: React.CSSProperties = {
   display: "inline-flex",
   alignItems: "center",
   gap: "5px",
-  padding: "3px 8px",
+  padding: "4px 10px",
   borderRadius: "16px",
-  background: "rgba(56, 189, 248, 0.12)",
-  color: "#bae6fd",
+  background: "rgba(37, 117, 252, 0.08)",
+  color: "#1557d0",
   fontSize: "0.72rem",
   fontWeight: 600,
-  border: "1px solid rgba(56, 189, 248, 0.3)"
+  border: "1px solid rgba(37, 117, 252, 0.22)"
 };
 
 const infraBannerStyle: React.CSSProperties = {
-  padding: "8px 12px",
+  padding: "10px 12px",
   borderRadius: "10px",
-  background: "linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(56, 189, 248, 0.12) 100%)",
-  border: "1px solid rgba(99, 102, 241, 0.25)"
+  background: "rgba(37, 117, 252, 0.06)",
+  border: "1px solid rgba(37, 117, 252, 0.2)"
 };
 
 const footerStyle: React.CSSProperties = {
@@ -281,15 +279,15 @@ const footerStyle: React.CSSProperties = {
   justifyContent: "space-between",
   alignItems: "center",
   paddingTop: "10px",
-  borderTop: "1px solid rgba(255, 255, 255, 0.08)"
+  borderTop: "1px solid #f1f5f9"
 };
 
 const secondaryButtonStyle: React.CSSProperties = {
-  background: "rgba(255, 255, 255, 0.05)",
-  color: "#ffffff",
-  border: "1px solid rgba(255, 255, 255, 0.15)",
+  background: "#f8fafc",
+  color: "#334155",
+  border: "1px solid #e2e8f0",
   padding: "9px 18px",
-  borderRadius: "12px",
+  borderRadius: "10px",
   fontSize: "0.86rem",
   fontWeight: 600,
   cursor: "pointer",
@@ -300,17 +298,17 @@ const secondaryButtonStyle: React.CSSProperties = {
 };
 
 const launchButtonStyle: React.CSSProperties = {
-  background: "linear-gradient(135deg, #6366f1 0%, #3b82f6 50%, #00f2fe 100%)",
+  background: "linear-gradient(135deg, #2575fc 0%, #1557d0 100%)",
   color: "#ffffff",
   border: "none",
   padding: "10px 24px",
-  borderRadius: "12px",
+  borderRadius: "10px",
   fontSize: "0.92rem",
-  fontWeight: 800,
+  fontWeight: 700,
   cursor: "pointer",
   display: "flex",
   alignItems: "center",
   gap: "8px",
-  boxShadow: "0 8px 24px -4px rgba(99, 102, 241, 0.5), 0 0 16px rgba(0, 242, 254, 0.3)",
+  boxShadow: "0 10px 24px -6px rgba(21, 87, 208, 0.5)",
   transition: "all 0.2s cubic-bezier(0.16, 1, 0.3, 1)"
 };

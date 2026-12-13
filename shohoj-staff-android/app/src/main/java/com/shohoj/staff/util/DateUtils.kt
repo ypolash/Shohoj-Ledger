@@ -108,6 +108,48 @@ object DateUtils {
         }
     }
 
+    fun formatMinutes12Hour(totalMinutes: Int): String {
+        val normalized = ((totalMinutes % (24 * 60)) + (24 * 60)) % (24 * 60)
+        val hour24 = normalized / 60
+        val minute = normalized % 60
+        val period = if (hour24 >= 12) "PM" else "AM"
+        val hour12 = when {
+            hour24 == 0 -> 12
+            hour24 > 12 -> hour24 - 12
+            else -> hour24
+        }
+        return String.format(Locale.getDefault(), "%02d:%02d %s", hour12, minute, period)
+    }
+
+    fun isCheckInVisible(
+        dutyStartTime: String?,
+        dutyEndTime: String? = null,
+        isNightShift: Boolean = false,
+        calendar: Calendar = Calendar.getInstance()
+    ): Boolean {
+        val startMinutes = parseTimeToMinutes(dutyStartTime, defaultMinutes = 9 * 60)
+        val endMinutes = parseTimeToMinutes(dutyEndTime, defaultMinutes = 20 * 60)
+        val currentMinutes = calendar.get(Calendar.HOUR_OF_DAY) * 60 + calendar.get(Calendar.MINUTE)
+        val rawOpenMinutes = startMinutes - 60
+
+        if (rawOpenMinutes < 0 || (isNightShift && startMinutes > endMinutes)) {
+            val openMinutes = (rawOpenMinutes + 24 * 60) % (24 * 60)
+            return currentMinutes >= openMinutes || currentMinutes <= endMinutes
+        }
+
+        return currentMinutes >= rawOpenMinutes
+    }
+
+    fun getCheckInOpenTimeString(dutyStartTime: String?): String {
+        val startMinutes = parseTimeToMinutes(dutyStartTime, defaultMinutes = 9 * 60)
+        return formatMinutes12Hour(startMinutes - 60)
+    }
+
+    fun getDutyStartTimeString(dutyStartTime: String?): String {
+        val startMinutes = parseTimeToMinutes(dutyStartTime, defaultMinutes = 9 * 60)
+        return formatMinutes12Hour(startMinutes)
+    }
+
     fun isCheckOutVisible(
         dutyEndTime: String?,
         isNightShift: Boolean = false,
@@ -128,30 +170,12 @@ object DateUtils {
 
     fun getCheckOutOpenTimeString(dutyEndTime: String?): String {
         val endMinutes = parseTimeToMinutes(dutyEndTime, defaultMinutes = 20 * 60)
-        var openMinutes = endMinutes - 60
-        if (openMinutes < 0) openMinutes += 24 * 60
-        val hour24 = openMinutes / 60
-        val minute = openMinutes % 60
-        val period = if (hour24 >= 12) "PM" else "AM"
-        val hour12 = when {
-            hour24 == 0 -> 12
-            hour24 > 12 -> hour24 - 12
-            else -> hour24
-        }
-        return String.format(Locale.getDefault(), "%02d:%02d %s", hour12, minute, period)
+        return formatMinutes12Hour(endMinutes - 60)
     }
 
     fun getDutyEndTimeString(dutyEndTime: String?): String {
         val endMinutes = parseTimeToMinutes(dutyEndTime, defaultMinutes = 20 * 60)
-        val hour24 = endMinutes / 60
-        val minute = endMinutes % 60
-        val period = if (hour24 >= 12) "PM" else "AM"
-        val hour12 = when {
-            hour24 == 0 -> 12
-            hour24 > 12 -> hour24 - 12
-            else -> hour24
-        }
-        return String.format(Locale.getDefault(), "%02d:%02d %s", hour12, minute, period)
+        return formatMinutes12Hour(endMinutes)
     }
 
     fun getLunchStartMinutes(

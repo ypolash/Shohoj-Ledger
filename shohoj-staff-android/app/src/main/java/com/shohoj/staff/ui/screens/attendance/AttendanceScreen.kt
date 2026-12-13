@@ -57,6 +57,9 @@ fun AttendanceScreen(
     val dutyStartTime = dutySchedule?.startTime ?: "09:00"
     val dutyEndTime = dutySchedule?.endTime ?: "20:00"
     val isNightShift = dutySchedule?.nightShift == true
+    val isCheckInVisible = DateUtils.isCheckInVisible(dutyStartTime, dutyEndTime, isNightShift)
+    val checkInOpenTime = DateUtils.getCheckInOpenTimeString(dutyStartTime)
+    val formattedDutyStart = DateUtils.getDutyStartTimeString(dutyStartTime)
     val isCheckOutVisible = DateUtils.isCheckOutVisible(dutyEndTime, isNightShift)
     val checkOutOpenTime = DateUtils.getCheckOutOpenTimeString(dutyEndTime)
     val formattedDutyEnd = DateUtils.getDutyEndTimeString(dutyEndTime)
@@ -161,23 +164,70 @@ fun AttendanceScreen(
 
                         Divider(color = Slate700, thickness = 0.5.dp)
 
-                        // 1. Not Clocked In -> Show Clock In Button
+                        // 1. Not Clocked In -> Show Clock In Button or Availability Notice
                         if (!isCheckedIn) {
-                            Button(
-                                onClick = { viewModel.clockAction("CLOCK_IN") },
-                                enabled = !uiState.isActionLoading,
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = Emerald500,
-                                    contentColor = Slate950,
-                                    disabledContainerColor = Slate800,
-                                    disabledContentColor = Slate500
-                                ),
-                                shape = RoundedCornerShape(10.dp),
-                                modifier = Modifier.fillMaxWidth().height(46.dp)
-                            ) {
-                                Icon(Icons.Default.Login, contentDescription = null, modifier = Modifier.size(18.dp))
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text("Clock In", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            if (isCheckInVisible) {
+                                Button(
+                                    onClick = { viewModel.clockAction("CLOCK_IN") },
+                                    enabled = !uiState.isActionLoading,
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = Emerald500,
+                                        contentColor = Slate950,
+                                        disabledContainerColor = Slate800,
+                                        disabledContentColor = Slate500
+                                    ),
+                                    shape = RoundedCornerShape(10.dp),
+                                    modifier = Modifier.fillMaxWidth().height(46.dp)
+                                ) {
+                                    Icon(Icons.Default.Login, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text("Clock In", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                }
+                            } else {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(Slate800.copy(alpha = 0.5f), RoundedCornerShape(10.dp))
+                                        .border(1.dp, Slate700, RoundedCornerShape(10.dp))
+                                        .padding(12.dp)
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(32.dp)
+                                                .background(Slate700.copy(alpha = 0.3f), RoundedCornerShape(8.dp)),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.Schedule,
+                                                contentDescription = null,
+                                                tint = Slate400,
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                        }
+                                        Spacer(modifier = Modifier.width(10.dp))
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = "Check-in opens at $checkInOpenTime",
+                                                style = MaterialTheme.typography.bodyMedium.copy(
+                                                    color = Slate100,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    fontSize = 13.sp
+                                                )
+                                            )
+                                            Text(
+                                                text = "Opens 1h before duty starts ($formattedDutyStart)",
+                                                style = MaterialTheme.typography.bodySmall.copy(
+                                                    color = Slate400,
+                                                    fontSize = 11.sp
+                                                )
+                                            )
+                                        }
+                                    }
+                                }
                             }
                         } else if (!isCheckedOut) {
                             // 2. Clocked In -> Handle Active Break, Lunch Break Button, and Clock Out Button

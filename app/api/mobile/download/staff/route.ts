@@ -46,9 +46,10 @@ export async function GET(request: Request) {
                     channel === 'beta' || 
                     channel === 'private';
 
-  // 3. If preview/private channel requested, serve v1.7.9
+  // 3. If preview/private channel requested, serve v1.8.0
   if (!targetPath && isPreview) {
     const previewCandidates = [
+      path.join(downloadsDir, 'shohoj-staff-v1.8.0.apk'),
       path.join(downloadsDir, 'shohoj-staff-v1.7.9.apk'),
       path.join(downloadsDir, 'shohoj-staff-v1.7.8-beta.apk'),
       path.join(downloadsDir, 'shohoj-staff-v1.7.7-beta.apk'),
@@ -72,6 +73,7 @@ export async function GET(request: Request) {
   // 4. Fallback resolution cascade to latest stable / beta APK
   if (!targetPath) {
     const publicCandidates = [
+      path.join(downloadsDir, 'shohoj-staff-v1.8.0.apk'),
       path.join(downloadsDir, 'shohoj-staff-v1.7.9.apk'),
       path.join(downloadsDir, 'shohoj-staff-v1.7.8-beta.apk'),
       path.join(downloadsDir, 'shohoj-staff-v1.7.7-beta.apk'),

@@ -534,6 +534,20 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
         val action = if (!isCheckedIn) "CLOCK_IN" else "CLOCK_OUT"
 
+        if (action == "CLOCK_IN") {
+            val dutyStartTime = _uiState.value.dutySchedule?.startTime ?: today?.dutySchedule?.startTime ?: "09:00"
+            val dutyEndTime = _uiState.value.dutySchedule?.endTime ?: today?.dutySchedule?.endTime ?: "20:00"
+            val isNightShift = _uiState.value.dutySchedule?.nightShift == true
+            if (!DateUtils.isCheckInVisible(dutyStartTime, dutyEndTime, isNightShift)) {
+                val openTime = DateUtils.getCheckInOpenTimeString(dutyStartTime)
+                val dutyStartFormatted = DateUtils.getDutyStartTimeString(dutyStartTime)
+                _uiState.value = _uiState.value.copy(
+                    error = "Check-in is available from $openTime (1 hour before duty start at $dutyStartFormatted)"
+                )
+                return
+            }
+        }
+
         if (action == "CLOCK_OUT") {
             val dutyEndTime = _uiState.value.dutySchedule?.endTime ?: today?.dutySchedule?.endTime ?: "20:00"
             val isNightShift = _uiState.value.dutySchedule?.nightShift == true

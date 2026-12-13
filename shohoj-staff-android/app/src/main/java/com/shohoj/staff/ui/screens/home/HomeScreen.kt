@@ -61,8 +61,12 @@ fun HomeScreen(
     val isCheckedOut = today?.checkOutTime != null || today?.checkOut != null
 
     val dutySchedule = uiState.dutySchedule ?: today?.dutySchedule ?: uiState.employee?.dutySchedule
+    val dutyStartTime = dutySchedule?.startTime ?: "09:00"
     val dutyEndTime = dutySchedule?.endTime ?: "20:00"
     val isNightShift = dutySchedule?.nightShift == true
+    val isCheckInVisible = DateUtils.isCheckInVisible(dutyStartTime, dutyEndTime, isNightShift)
+    val checkInOpenTime = DateUtils.getCheckInOpenTimeString(dutyStartTime)
+    val formattedDutyStart = DateUtils.getDutyStartTimeString(dutyStartTime)
     val isCheckOutVisible = DateUtils.isCheckOutVisible(dutyEndTime, isNightShift)
     val checkOutOpenTime = DateUtils.getCheckOutOpenTimeString(dutyEndTime)
     val formattedDutyEnd = DateUtils.getDutyEndTimeString(dutyEndTime)
@@ -818,26 +822,74 @@ fun HomeScreen(
                     // Action Button / Pending State (Tactile Pill Buttons)
                     when {
                         !isCheckedIn -> {
-                            Button(
-                                onClick = { viewModel.performQuickClockAction() },
-                                enabled = !uiState.isClocking,
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = Emerald500,
-                                    contentColor = Slate950,
-                                    disabledContainerColor = Slate800,
-                                    disabledContentColor = Slate500
-                                ),
-                                shape = RoundedCornerShape(24.dp),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(48.dp)
-                            ) {
-                                if (uiState.isClocking) {
-                                    CircularProgressIndicator(color = Slate950, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
-                                } else {
-                                    Icon(Icons.Default.Fingerprint, contentDescription = null, modifier = Modifier.size(20.dp))
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(text = "Clock In / Punch", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            if (isCheckInVisible) {
+                                Button(
+                                    onClick = { viewModel.performQuickClockAction() },
+                                    enabled = !uiState.isClocking,
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = Emerald500,
+                                        contentColor = Slate950,
+                                        disabledContainerColor = Slate800,
+                                        disabledContentColor = Slate500
+                                    ),
+                                    shape = RoundedCornerShape(24.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(48.dp)
+                                ) {
+                                    if (uiState.isClocking) {
+                                        CircularProgressIndicator(color = Slate950, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
+                                    } else {
+                                        Icon(Icons.Default.Fingerprint, contentDescription = null, modifier = Modifier.size(20.dp))
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        Text(text = "Clock In / Punch", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                    }
+                                }
+                            } else {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(Slate800.copy(alpha = 0.5f), RoundedCornerShape(14.dp))
+                                        .border(1.dp, Slate700, RoundedCornerShape(14.dp))
+                                        .padding(12.dp)
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(32.dp)
+                                                .clip(CircleShape)
+                                                .background(Slate700.copy(alpha = 0.3f)),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.Schedule,
+                                                contentDescription = null,
+                                                tint = Slate400,
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                        }
+                                        Spacer(modifier = Modifier.width(10.dp))
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = "Check-in opens at $checkInOpenTime",
+                                                style = MaterialTheme.typography.bodyMedium.copy(
+                                                    color = Slate100,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    fontSize = 13.sp
+                                                )
+                                            )
+                                            Text(
+                                                text = "Available 1h before duty starts ($formattedDutyStart)",
+                                                style = MaterialTheme.typography.bodySmall.copy(
+                                                    color = Slate400,
+                                                    fontSize = 11.sp
+                                                )
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }

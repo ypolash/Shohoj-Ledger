@@ -27,41 +27,41 @@ export async function GET(request: Request) {
       return NextResponse.json({
         appName: 'Shohoj Staff (Preview)',
         appId: 'com.shohoj.staff',
-        versionCode: 44,
-        versionName: '1.7.9',
+        versionCode: 45,
+        versionName: '1.8.0',
         channel: 'preview',
         minVersion: '1.0.0',
-        title: 'Shohoj Staff v1.7.9 — Redesigned Chat UI & Performance',
+        title: 'Shohoj Staff v1.8.0 — Smart Check-In/Out Window & Improvements',
         releaseNotes: [
+          '🕒 Shift-Aware Check-In & Check-Out: Check-in opens 1 hour before office hours start, and check-out opens 1 hour before office close',
           '💬 Redesigned Team Chat UI: Modern gradient bubbles, grouped messages, date separator pills, and timestamps',
           '✨ Upgraded Pill Composer: Inline @mention & #task quick chips with sleek attachment controls',
           '🍽️ Single-Click Break Dismiss: Ending break instantly dismisses countdown banner and hides prompt for the day',
-          '✅ Task Checklist Fix: Resolved issue where ticking task checklist checkboxes would revert after 2 seconds',
-          '⏱️ Left-Side Chat Head Timer: Floating draggable countdown widget placed on the app left side across all screens'
+          '✅ Task Checklist Fix: Resolved issue where ticking task checklist checkboxes would revert after 2 seconds'
         ],
-        downloadUrl: `${baseUrl}/downloads/shohoj-staff-v1.7.9.apk?v=44`,
+        downloadUrl: `${baseUrl}/downloads/shohoj-staff-v1.8.0.apk?v=45`,
         fileSize: '12.8 MB',
         isForceUpdate: false,
         publishedAt: new Date().toISOString()
       });
     }
 
-    // Default Public Production Version (Shohoj Staff v1.7.9)
+    // Default Public Production Version (Shohoj Staff v1.8.0)
     return NextResponse.json({
       appName: 'Shohoj Staff',
       appId: 'com.shohoj.staff',
-      versionCode: 44,
-      versionName: '1.7.9',
+      versionCode: 45,
+      versionName: '1.8.0',
       minVersion: '1.0.0',
-      title: 'Shohoj Staff v1.7.9 Available',
+      title: 'Shohoj Staff v1.8.0 Available',
       releaseNotes: [
+        '🕒 Shift-Aware Check-In & Check-Out: Check-in opens 1 hour before office hours start, and check-out opens 1 hour before office close',
         '💬 Redesigned Team Chat UI: Modern gradient bubbles, grouped messages, date separator pills, and timestamps',
         '✨ Upgraded Pill Composer: Inline @mention & #task quick chips with sleek attachment controls',
         '🍽️ Single-Click Break Dismiss: Ending break instantly dismisses countdown banner and hides prompt for the day',
-        '✅ Task Checklist Fix: Resolved issue where ticking task checklist checkboxes would revert after 2 seconds',
-        '⏱️ Left-Side Chat Head Timer: Floating draggable countdown widget placed on the app left side across all screens'
+        '✅ Task Checklist Fix: Resolved issue where ticking task checklist checkboxes would revert after 2 seconds'
       ],
-      downloadUrl: `${baseUrl}/downloads/shohoj-staff-v1.7.9.apk?v=44`,
+      downloadUrl: `${baseUrl}/downloads/shohoj-staff-v1.8.0.apk?v=45`,
       fileSize: '12.8 MB',
       isForceUpdate: false,
       publishedAt: new Date().toISOString()
